@@ -1,0 +1,61 @@
+import express from 'express'
+import morgan from 'morgan'
+import cors from 'cors'
+import 'dotenv/config'
+import helmet from "helmet";
+
+import mongoSanitize from 'express-mongo-sanitize';
+
+//  mongodb connection
+import connectToDb from './connection/config.js';
+
+/*import user router*/
+import userRouter from "./router/user/userRouter.js";
+/*import role router*/
+import roleRouter from './router/roleRouter.js';
+
+import landRouter from './router/landRouter.js';
+
+import amenitiesRouter from './router/amenitiesRouter.js';
+
+
+import aboutRouter from './router/aboutRouter.js'; 
+const app = express();
+const PORT = process.env.PORT
+
+
+// get data from body 
+app.use(express.urlencoded({ extended: true }))
+app.use(express.json())
+
+connectToDb()
+app.use(cors());
+app.use(morgan('tiny'));
+// Sanitize user input
+app.use(mongoSanitize());
+// Use Helmet!
+app.use(helmet());
+
+/*user route*/
+app.use("/api/auth", userRouter);
+/*user route*/
+
+
+/*role route*/
+app.use("/api/role", roleRouter);
+/*user role*/
+
+/*land route*/
+app.use("/api/land", landRouter);
+/*land role*/
+
+/*amenities route*/
+app.use("/api/amenities", amenitiesRouter);
+/*amenities route*/
+
+
+app.use('/api/about',aboutRouter)
+
+app.listen(PORT, () => {
+    console.log(`PORT is ${PORT}` || 8080);
+})
