@@ -15,7 +15,7 @@ export const propertTypeCreate = async (req, res,next) => {
     
         if(findone) {
             res.status(409).json({
-                message:`${propertyType}is exists`,
+                message:`${propertyType} is exists`,
             })
         }
     

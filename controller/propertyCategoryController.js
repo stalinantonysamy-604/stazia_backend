@@ -18,7 +18,7 @@ export const propertyCategoryCreate = async (req, res,next) => {
     
         if(findone) {
             res.status(409).json({
-                message:`${categoryName}is exists`,
+                message:`${categoryName} is exists`,
             })
         }
     
