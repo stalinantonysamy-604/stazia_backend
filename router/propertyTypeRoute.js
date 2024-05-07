@@ -3,13 +3,13 @@
 import express from 'express'
 const router = express()
 // const propertyTypeController = require("../Controller/propertyTypeController.js")
-import  propertyTypeController from '../controller/propertyTypeController'
+import  {propertTypeCreate,getAllPropertyType,getPropertyType,editPropertyType,enableDisableType} from '../controller/propertyTypeController.js'
 
-router.post("/propertTypeCreate", propertyTypeController.propertTypeCreate)
-router.get("/getAllPropertyType",propertyTypeController.getAllPropertyType)
-router.get("/getPropertyType/:id",propertyTypeController.getPropertyType)
-router.put("/editPropertyType/:id",propertyTypeController.editPropertyType)
-router.put("/enableDisableType/:id",propertyTypeController.enableDisableType)
+router.post("/propertTypeCreate", propertTypeCreate)
+router.get("/getAllPropertyType",getAllPropertyType)
+router.get("/getPropertyType/:id",getPropertyType)
+router.put("/editPropertyType/:id",editPropertyType)
+router.put("/enableDisableType/:id",enableDisableType)
 
 
 

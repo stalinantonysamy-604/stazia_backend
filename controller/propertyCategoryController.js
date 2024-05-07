@@ -4,6 +4,12 @@ import propertyCategoryModel from "../models/propertyCategoryModel.js"
 export const propertyCategoryCreate = async (req, res,next) => {
     const {categoryName} = req.body
 
+    if(!categoryName) {
+        return res.status(400).json({
+            message:"Please enter the categoryName "
+        })
+    }
+
 
     try {
         const findone = await propertyCategoryModel.findOne({
@@ -33,9 +39,20 @@ export const propertyCategoryCreate = async (req, res,next) => {
 
 export const getAllPropertyCategory = async (req, res, next) => {
 
+     // Pagination parameters
+     const page = parseInt(req.query.page) || 1; // Default to page 1 if not provided
+     const limit = parseInt(req.query.limit) || 10; // Default limit to 10 if not provided
+
+     console.log("req.query",req.query)
+     console.log("page",page)
+     console.log("limit",limit)
+     // Calculate the index of the first document in the current page
+     const startIndex = (page - 1) * limit;
 
     try {
         const exists = await propertyCategoryModel.find({isActive:true})
+        // .skip(startIndex)
+        // .limit(limit);
 
         if(exists.length>0) {
             res.status(200).json({
@@ -57,7 +74,7 @@ export const getAllPropertyCategory = async (req, res, next) => {
         
     }
 }
-export const getProperty = async (req, res, next) => {
+export const getPropertyCategory = async (req, res, next) => {
     const {id} = req.params
     try {
 
@@ -85,7 +102,7 @@ export const getProperty = async (req, res, next) => {
     }
 }
 
-export const editProperty = async (req, res, next) => {
+export const editPropertyCategory = async (req, res, next) => {
     const {id} = req.params
     const {categoryName} = req.body
     try {
@@ -124,7 +141,7 @@ export const enableDisableCategory = async (req, res, next) => {
 
     try {
 
-        const exists = await propertyCategoryModel.findById({id})
+        const exists = await propertyCategoryModel.findById(id)
 
         if (exists) {
            const ena_Dis_category = await propertyCategoryModel.findOneAndUpdate({_id:id},{isActive:!exists.isActive},{new:true})
@@ -146,3 +163,13 @@ export const enableDisableCategory = async (req, res, next) => {
         })
     }
 }
+
+// export const deleteProperty =  async (req, res) => {
+//     const {id} = req.params
+//     try {
+//      const del=  await propertyCategoryModel.findByIdAndDelete(id);
+//       res.json({ message: 'Property deleted' });
+//     } catch (err) {
+//       res.status(500).json({ message: err.message });
+//     }
+//   }

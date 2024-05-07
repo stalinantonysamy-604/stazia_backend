@@ -1,8 +1,13 @@
-import propertyTypeModel from "../models/propertyTypeModel"
+import propertyTypeModel from "../models/propertyTypeModel.js"
 export const propertTypeCreate = async (req, res,next) => {
 
     const {propertyType} = req.body
 
+    if(!propertyType){
+        return res.status(400).json({
+            message:"Please enter the propertyType"
+        })
+    }
     try {
         const findone = await propertyTypeModel.findOne({
             propertyType:propertyType
@@ -123,7 +128,8 @@ export const enableDisableType = async (req, res, next) => {
 
     try {
 
-        const exists = await propertyTypeModel.findById({id})
+        const exists = await propertyTypeModel.findById(id)
+        // console.log("akkk",!exists.isActive)
 
         if (exists) {
            const ena_Dis_type = await propertyTypeModel.findOneAndUpdate({_id:id},{isActive:!exists.isActive},{new:true})
