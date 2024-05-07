@@ -5,35 +5,57 @@ import aboutModel from "../models/aboutModel.js";
 // Create a about
 const createAbout = async (req, res) => {
     try {
-        console.log(req.body);
-
         // Extract validated data from request body
         const {
             bannerImage,
+            mainTitle,
+            visionTitle,
+            visonPoints,
             visionDescription,
             visionVideo,
-            storyDescription,
+            visionSubPoint,
+            storyHead,
             storyImage,
-            employeeName,
-            employeeImage,
-            employeePosition,
-          
+            storyDescription,
+            teamTitle,
+            teamDescription,
+            companyStaff,
+            partnerTitle,
+            partnerSubTitle,
+            partnersLogo,
+            chooseDetails,
+            chooseHead,
+            chooseSideHead
+
         } = req.body;
 
-        const companyStaff = [{ employeeName, employeeImage, employeePosition }];
-
-
+      
 
         // Create a new About instance with validated data
         const newAbout = new aboutModel({
             bannerImage,
+            mainTitle,
+            visionTitle,
+            visonPoints,
             visionDescription,
             visionVideo,
-            storyDescription,
+            visionSubPoint,
+            storyHead,
             storyImage,
+            storyDescription,
+            teamTitle,
+            teamDescription,
             companyStaff,
-            // testimonial: { userId, description, role },
+            partnerTitle,
+            partnerSubTitle,
+            partnersLogo,
+            chooseDetails,
+            chooseHead,
+            chooseSideHead,
+            
         });
+
+       
 
         // Save the new About document to the database
         const savedAbout = await newAbout.save();
@@ -46,15 +68,16 @@ const createAbout = async (req, res) => {
 };
 
 
+
 // find about 
 
 // get about
 const getAbout = async (req, res) => {
     try {
-        const about = await aboutModel.find()
-        // .populate('testimonial.userId').populate('testimonial.role').exec()
-        console.log(about);
-        return res.status(201).json({ about })
+        const about = await aboutModel.find().exec()
+
+
+        return res.status(201).json({ data: about })
     } catch (error) {
         return res.status(404).json({ error: 'Not found' });
     }
@@ -65,12 +88,12 @@ const getAbout = async (req, res) => {
 const getOneAbout = async (req, res) => {
     console.log(req.params);
     try {
-const {id}=req.params
+        const { id } = req.params
         const abouts = await aboutModel.findById(id)
-        console.log(abouts);
+
         // .populate('testimonial.userId').populate('testimonial.role')
         if (abouts) {
-            return res.status(201).json({ abouts });
+            return res.status(201).json({ data: abouts });
 
         }
 
@@ -83,8 +106,7 @@ const {id}=req.params
 // Update anabout documnet
 const updateAbout = async (req, res) => {
     try {
-        // Log request body (you might want to remove this log in production)
-        console.log(req.body);
+
 
         // Extract the ID parameter from the request URL
         const { id } = req.params;
@@ -92,27 +114,49 @@ const updateAbout = async (req, res) => {
         // Extract data from the request body
         const {
             bannerImage,
+            mainTitle,
+            visionTitle,
+            visonPoints,
             visionDescription,
             visionVideo,
-            storyDescription,
+            visionSubPoint,
+            storyHead,
             storyImage,
-            employeeName,
-            employeeImage,
-            employeePosition,
-            userId,
-            description,
-            role
+            storyDescription,
+            teamTitle,
+            teamDescription,
+            companyStaff,
+            partnerTitle,
+            partnerSubTitle,
+            partnersLogo,
+            chooseDetails,
+            chooseHead,
+            chooseSideHead
         } = req.body;
 
         // Build an object for updating the About document
         const updateData = {
             bannerImage,
+            mainTitle,
+            visionTitle,
+            visonPoints,
             visionDescription,
             visionVideo,
-            storyDescription,
+            visionSubPoint,
+            storyHead,
             storyImage,
-            companyStaff: [{ employeeName, employeeImage, employeePosition }],
-            testimonial: { userId, description, role },
+            storyDescription,
+            teamTitle,
+            teamDescription,
+            companyStaff,
+            partnerTitle,
+            partnerSubTitle,
+            partnersLogo,
+            chooseDetails,
+            chooseHead,
+            chooseSideHead
+
+
         };
 
         // Update the existing About document by ID, and return the updated document
@@ -143,13 +187,33 @@ const updateAbout = async (req, res) => {
 const deleteAbout = async (req, res) => {
     try {
         const { id } = req.params
-        const data = await aboutModel.findByIdAndDelete(id);
-        if (data) {
-            return res.status(204).json({ message: 'Data deleted success fully' });
+        const aboutData = await aboutModel.findById(id)
+        console.log(aboutData);
+
+        if (aboutData.isActive == true) {
+            await aboutModel.findByIdAndUpdate(id, { isActive: false })
+            const newAbout = await aboutModel.findById(id)
+
+            return res.status(200).json({ data: newAbout })
 
         }
+        else if (aboutData.isActive == false) {
+            await aboutModel.findByIdAndUpdate(id, { isActive: true })
+            const newAbout = await aboutModel.findById(id)
+            return res.status(200).json({ data: newAbout })
+
+        }
+        else {
+            return res.status(400).json({ message: 'Some error' })
+        }
+
+
+
     } catch (error) {
-        res.status(400).json({ error: error.message });
+
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error' });
+
     }
 };
 

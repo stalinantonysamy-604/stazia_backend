@@ -19,6 +19,7 @@ const forgetData = {
 const forgetPassword = async (req, res) => {
    
     try {
+    
        
         const { userEmail } = req.body;
        
@@ -32,7 +33,7 @@ const forgetPassword = async (req, res) => {
             forgetData.userEmail = userEmail
             return res.status(200).json({ messge: 'Otp sent successfully' })
         } else {
-            return res.status(400).json({ message: "no user " });
+            return res.status(400).json({ message: "Email is not correct Please check your Email " });
         }
     } catch (error) {
 
@@ -48,6 +49,7 @@ const forgetPassword = async (req, res) => {
 const verifyForgetPassword = async (req, res) => {
     try {
         const { otp } = req.body;
+        console.log(otp);
         const userOtp = Number(otp.join('')); // Concatenate the array elements and convert to a number
 
         const userData = await userModel.findOne({ userOtp }); // Using findOne to find a single document

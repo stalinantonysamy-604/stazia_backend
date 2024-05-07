@@ -19,7 +19,10 @@ import landRouter from './router/landRouter.js';
 import amenitiesRouter from './router/amenitiesRouter.js';
 
 
-import aboutRouter from './router/aboutRouter.js'; 
+import aboutRouter from './router/aboutRouter.js';
+import whyStayciaRouter from './router/whyStayciaRouter.js';
+
+//import teamRouter from './router/teamRouter.js';
 const app = express();
 const PORT = process.env.PORT
 
@@ -54,8 +57,12 @@ app.use("/api/amenities", amenitiesRouter);
 /*amenities route*/
 
 
-app.use('/api/about',aboutRouter)
+app.use('/api/about', aboutRouter)
 
+app.use('/api/whystaycia',whyStayciaRouter)
+
+
+//app.use('/api/team', teamRouter)
 app.listen(PORT, () => {
     console.log(`PORT is ${PORT}` || 8080);
 })

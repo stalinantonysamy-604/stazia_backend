@@ -8,7 +8,7 @@ dotenv.config();
 async function connectToDb() {
     
     const URI=process.env.MONGO_URI??""
-    console.log(URI,"ll");
+    
    
     try {
         await mongoose.connect(URI);

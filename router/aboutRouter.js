@@ -12,5 +12,5 @@ aboutRouter.get('/find_oneabout/:id',getOneAbout)
 
 aboutRouter.put('/update_about/:id',updateAbout)
 
-aboutRouter.delete('/delete_about/:id',deleteAbout)
+aboutRouter.patch('/delete_about/:id',deleteAbout)
 export default aboutRouter

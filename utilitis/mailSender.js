@@ -19,7 +19,7 @@ const sendMail = (userMail, res) => {
   // Store the OTP in localStorage with a key
 
   const mailOptions = {
-    from: "muhzinsidhiq333@gmail.com",
+    from: "staycia2024@gmail.com",
     to: userMail, // Use the parameter userMail
     subject: "Sending Email using Node.js",
     html:
