@@ -21,6 +21,13 @@ import amenitiesRouter from './router/amenitiesRouter.js';
 
 import aboutRouter from './router/aboutRouter.js';
 import whyStayciaRouter from './router/whyStayciaRouter.js';
+ 
+import propertyCategoryRoute from "./router/propertyCategoryRoute.js"
+import propertyTypeRoute from "./router/propertyTypeRoute.js"
+
+
+// const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
+// const propertyTypeRoute = require ("./Routes/propertyTypeRoute.js")
 
 //import teamRouter from './router/teamRouter.js';
 const app = express();
@@ -60,6 +67,9 @@ app.use("/api/amenities", amenitiesRouter);
 app.use('/api/about', aboutRouter)
 
 app.use('/api/whystaycia',whyStayciaRouter)
+
+app.use("/api/propertyCategory", propertyCategoryRoute)
+app.use("/api/propertyType", propertyTypeRoute)
 
 
 //app.use('/api/team', teamRouter)

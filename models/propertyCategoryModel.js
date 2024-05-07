@@ -1,0 +1,23 @@
+import { Schema, model } from "mongoose";
+
+const property_Schema = new Schema(
+    {
+        categoryName:{
+            type:String
+        },
+        isActive:{
+            type:Boolean,
+            default:true
+        }
+    },
+    {timestamps:true}
+)
+
+// module.exports = mongoose.model("property_category",propertyCategory )
+
+
+const propertyCategory = model(
+    "property_category",
+    property_Schema
+);
+export default propertyCategory;
