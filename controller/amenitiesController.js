@@ -9,10 +9,15 @@ import sanitize from 'mongo-sanitize';
 const addAmenities = async (req, res) => {
     try {
         const { amenities } = req.body
+        console.log(req.body);
         if (!amenities) {
 
             return res.status(401).json({ message: 'Please fill all fields' })
 
+        }
+        const existingAmenities = await amenitiesModel.findOne({ amenities: { $regex: new RegExp('^' + (amenities) + '$', 'i') } });
+        if (existingAmenities) {
+            return res.status(400).json({ message: 'Data Already exist ' });
         }
         const amenitiesData = await amenitiesModel.create({
             amenities
@@ -43,23 +48,39 @@ const addAmenities = async (req, res) => {
 
 const findAmneties = async (req, res) => {
     try {
-        const amenitiesData = await amenitiesModel.find().exec()
-        if (amenitiesData) {
-            return res.status(200).json({ amenitiesData })
 
+        const amenitiesData = await amenitiesModel.find().where({ isActive: true }).exec();
+
+
+        if (amenitiesData) {
+            return res.status(200).json({ data: amenitiesData });
         } else {
-            return res.status(401).json({ message: 'No data' })
+            return res.status(401).json({ message: 'No data' });
         }
     } catch (error) {
-
         console.log(error);
-
-        return res.status(500).json({ message: 'Internal server error' })
-
-
+        return res.status(500).json({ message: 'Internal server error' });
     }
 }
 
+
+const adminFindAmneties = async (req, res) => {
+    try {
+
+        const amenitiesData = await amenitiesModel.find().exec()
+        if (amenitiesData) {
+            return res.status(200).json({ data: amenitiesData })
+
+        } else {
+            return res.status(400).json({ message: 'No Data' })
+        }
+
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error', error: true });
+    }
+}
 
 
 
@@ -74,7 +95,7 @@ const amenitiesById = async (req, res) => {
 
         const amenitiesData = await amenitiesModel.findById(id)
         if (amenitiesData) {
-            return res.status(200).json({ amenitiesData })
+            return res.status(200).json({ data: amenitiesData })
 
         } else {
             return res.status(402).json({ messge: 'No data ' })
@@ -96,6 +117,12 @@ const updateAmenities = async (req, res) => {
     try {
         const { id } = req.params
         const { amenities } = req.body;
+        console.log(req.body);
+        if (!amenities) {
+
+            return res.status(401).json({ message: 'Please fill all fields' })
+
+        }
 
         const amenitiesData = await amenitiesModel.findByIdAndUpdate(
             id,
@@ -104,7 +131,7 @@ const updateAmenities = async (req, res) => {
         ).exec();
 
         if (amenitiesData) {
-            return res.status(200).json({ amenitiesData });
+            return res.status(200).json({ data: amenitiesData });
         } else {
             return res.status(404).json({ message: 'Role not found' });
         }
@@ -128,14 +155,14 @@ const deleteAmenities = async (req, res) => {
         if (amenitiesData.isActive == true) {
             await amenitiesModel.findByIdAndUpdate(id, { isActive: false })
             const newAmenitiesSatus = await amenitiesModel.findById(id)
-            console.log(newAmenitiesSatus);
-            return res.status(200).json({ newAmenitiesSatus })
+
+            return res.status(200).json({ data: newAmenitiesSatus })
 
         }
         else if (amenitiesData.isActive == false) {
             await amenitiesModel.findByIdAndUpdate(id, { isActive: true })
             const newAmenitiesSatus = await amenitiesModel.findById(id)
-            return res.status(200).json({ newAmenitiesSatus })
+            return res.status(200).json({ data: newAmenitiesSatus })
 
         }
         else {
@@ -156,6 +183,38 @@ const deleteAmenities = async (req, res) => {
 //soft delete amenities
 
 
-export{
-    addAmenities,findAmneties,amenitiesById,updateAmenities,deleteAmenities
+//search amenties 
+const searchAmneties = async (req, res) => {
+    try {
+        const { search } = req.body
+
+        const query = new RegExp(search, "i", "g")
+
+        const amenitiesData = await amenitiesModel.find({
+            "$or": [
+                { amenities: query }
+
+            ]
+        })
+
+
+
+        return res.json({
+
+            data: amenitiesData,
+            success: true
+        })
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: error.message || error,
+            error: true
+        })
+
+    }
+}
+
+export {
+    addAmenities, findAmneties, amenitiesById, updateAmenities, deleteAmenities, adminFindAmneties, searchAmneties
 }

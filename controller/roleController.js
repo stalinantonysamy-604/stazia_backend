@@ -22,28 +22,10 @@ const addRole = async (req, res) => {
       roleName: mongoSanitize(roleName)
     });
 
-    // Create Excel workbook and worksheet
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Role Data');
-
-    // Define worksheet columns
-    worksheet.columns = [
-      { header: 'RoleName', key: 'roleName', width: 20 }
-      // Add other columns as needed
-    ];
-
-    // Add role data to the worksheet
-    worksheet.addRow({ roleName });
-
-    // Set the Excel file path
-    const filePath = 'roleData.xlsx';
-console.log(filePath);
-    // Write the Excel file
-    await workbook.xlsx.writeFile(filePath);
-    console.log('Role data saved to MongoDB and Excel file created!');
+   
 
     // Send successful response with the created role data
-    return res.status(201).json({ newRole });
+    return res.status(201).json({ data:newRole });
 
   } catch (error) {
     console.error('Error adding role:', error);
@@ -62,7 +44,7 @@ const findRole = async (req, res) => {
 
         const roleData = await roleModel.find().exec()
         if (roleData) {
-            return res.status(200).json({ roleData })
+            return res.status(200).json({ data:roleData })
 
         } else {
             return res.status(402).json({ messge: 'No data ' })
@@ -117,7 +99,7 @@ const updateRole = async (req, res) => {
         ).exec();
 
         if (roleData) {
-            return res.status(200).json({ roleData });
+            return res.status(200).json({ data:roleData });
         } else {
             return res.status(404).json({ message: 'Role not found' });
         }

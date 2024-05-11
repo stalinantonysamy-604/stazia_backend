@@ -17,7 +17,7 @@ const addSideBarMenu = async (req, res) => {
             if (!parentMenu) {
                 // If parentMenu does not exist, save the newMenu as a standalone menu item
                 await newMenu.save();
-                return res.status(200).json(newMenu);
+                return res.status(200).json({data:newMenu});
             }
 
             // If parentMenu exists, push the newMenu's ID to the parentMenu's children array
@@ -29,7 +29,7 @@ const addSideBarMenu = async (req, res) => {
         await newMenu.save();
 
         // Respond with the newly created menu item
-        res.status(201).json(newMenu);
+        res.status(201).json({data:newMenu});
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Error adding menu item' });

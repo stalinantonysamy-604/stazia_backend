@@ -1,7 +1,7 @@
 import express from 'express'
 //import userRegister controller
 import { userRgiser } from '../../controller/user/userRegister.js'
-import { userLogin } from '../../controller/user/userLogin.js';
+import { userGoogleLogin, userLogin,facebookLogin } from '../../controller/user/userLogin.js';
 import { forgetPassword, newPassword, verifyForgetPassword } from '../../controller/user/forgotPassword.js';
 import { userProfile } from '../../controller/user/userProfile.js';
 import { protect } from '../../middleware/protect.js';
@@ -18,6 +18,15 @@ userRouer.post("/register", userRgiser);
 /*user login */
 userRouer.post("/login", userLogin);
 /*user login */
+
+/*user google login */
+userRouer.post("/googlelogin", userGoogleLogin);
+/*user google login */
+
+/*user google login */
+userRouer.post("/facebook_login", facebookLogin);
+/*user google login */
+
 
 
 /* user forgetpassord*/

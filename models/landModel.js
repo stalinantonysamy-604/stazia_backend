@@ -106,10 +106,10 @@ const landSchema = new Schema({
         type: String,
         required: true
     }],
-    amenities: {
+    amenities: [{
         type: Schema.Types.ObjectId,
         ref: "amenities",
-    },
+    }],
     propertyImage: [{
         type: String,
         required: true

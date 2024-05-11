@@ -40,6 +40,7 @@ const addLand = async (req, res) => {
 
 
         } = req.body
+        
 
         if (!userId,
             !propertyTitle,
@@ -159,14 +160,14 @@ const findAllLand = async (req, res) => {
 
 // fibd land by id 
 
-const findAllLandById = async (req, res) => {
+const findAllLandByUserId = async (req, res) => {
     try {
         const { id } = req.params;
         console.log(req.params);
         const landData = await landModels.find({ userId: id });
-        console.log(landData);
+        
         if (landData) {
-            return res.status(200).json({ landData });
+            return res.status(200).json({ data:landData });
         } else {
             return res.status(401).json({ message: 'No lands are available' });
         }
@@ -175,6 +176,26 @@ const findAllLandById = async (req, res) => {
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
+
+const findAllLandById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        console.log(req.params);
+        const landData = await landModels.findById(id);
+        
+        if (landData) {
+            return res.status(200).json({ data:landData });
+        } else {
+            return res.status(401).json({ message: 'No lands are available' });
+        }
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+
+
 export {
-    addLand, findAllLand, findAllLandById
+    addLand, findAllLand, findAllLandById,findAllLandByUserId
 }

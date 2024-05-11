@@ -18,9 +18,16 @@ const userSchema = new Schema(
       type: Number,
       
     },
+    jti: {
+      type: String,
+    },
+    facebookId:{
+      type: String,
+
+    },
     password: {
       type: String,
-      required: true,
+        
       min: 8
     },
     userOtp: {

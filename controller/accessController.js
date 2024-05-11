@@ -22,7 +22,7 @@ const addAcces = async (req, res) => {
         await newAccess.save();
 
         if (newAccess) {
-            return res.status(200).json({ newAccess });
+            return res.status(200).json({ data:newAccess });
         }
     } catch (error) {
         console.error(error);
@@ -42,7 +42,7 @@ const viewAcces = async (req, res) => {
         const accessData = await accessModels.find().populate('sideBarId.sideBar').populate('roleName')
 
         if (accessData) {
-            return res.status(200).json({ accessData })
+            return res.status(200).json({ data:accessData })
         }
 
     } catch (error) {
@@ -74,7 +74,7 @@ const updateAccess = async (req, res) => {
         ).exec();
 
         if (accessData) {
-            return res.status(200).json({ accessData });
+            return res.status(200).json({ data:accessData });
         } else {
             return res.status(404).json({ message: 'Data not found' });
         }
