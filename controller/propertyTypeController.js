@@ -38,7 +38,9 @@ export const propertTypeCreate = async (req, res,next) => {
 export const getAllPropertyType = async (req, res, next) => {
 
     try {
-        const exists = await propertyTypeModel.find({isActive:true})
+        const exists = await propertyTypeModel.find({
+            // isActive:true
+        })
 
         if(exists.length>0) {
             res.status(200).json({

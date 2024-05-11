@@ -1,6 +1,35 @@
 import { Schema, model } from "mongoose";
 
 const landSchema = new Schema({
+    overAllRating:{
+        type:Number
+    },
+
+    reviews: [
+        {
+            reviewUser: {
+                type: Schema.Types.ObjectId,
+                ref: "user",
+            },
+            reviewTitle: {
+                type: String
+            },
+            description: {
+                type: String
+            },
+            isActive: {
+                type: Boolean,
+                default: true
+            },
+            reviewTime: {
+                type: Date,
+            },
+            ratingNumber: {
+                Number
+            }
+        },
+    ],
+
     userId: {
         type: Schema.Types.ObjectId,
         ref: "user",

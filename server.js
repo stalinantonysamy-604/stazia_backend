@@ -25,6 +25,8 @@ import whyStayciaRouter from './router/whyStayciaRouter.js';
 import propertyCategoryRoute from "./router/propertyCategoryRoute.js"
 import propertyTypeRoute from "./router/propertyTypeRoute.js"
 
+import income_expense_Router from "./router/income_expense_Router.js"
+
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
 // const propertyTypeRoute = require ("./Routes/propertyTypeRoute.js")
@@ -70,6 +72,8 @@ app.use('/api/whystaycia',whyStayciaRouter)
 
 app.use("/api/propertyCategory", propertyCategoryRoute)
 app.use("/api/propertyType", propertyTypeRoute)
+
+app.use("/api/income_expense",income_expense_Router)
 
 
 //app.use('/api/team', teamRouter)

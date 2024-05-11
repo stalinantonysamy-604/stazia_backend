@@ -36,7 +36,7 @@ export const propertyCategoryCreate = async (req, res,next) => {
          }) 
     }
 }
-
+ 
 export const getAllPropertyCategory = async (req, res, next) => {
 
      // Pagination parameters
@@ -50,7 +50,9 @@ export const getAllPropertyCategory = async (req, res, next) => {
      const startIndex = (page - 1) * limit;
 
     try {
-        const exists = await propertyCategoryModel.find({isActive:true})
+        const exists = await propertyCategoryModel.find({
+            // isActive:true
+        })
         // .skip(startIndex)
         // .limit(limit);
 
