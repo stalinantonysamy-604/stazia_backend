@@ -69,6 +69,7 @@ const editWhyStaycia = async (req, res) => {
     try {
 
         const { id } = req.params
+        console.log(id);
         const { bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
             whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription } = req.body
         const updateData = {
@@ -76,12 +77,15 @@ const editWhyStaycia = async (req, res) => {
             whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription
 
         }
+        console.log(req.params,"lll");
+
 
         const updatedWhystaycia = await whyStayciaModel.findByIdAndUpdate(
             id,
             updateData,
             { new: true }
         );
+        
 
         if (updatedWhystaycia) {
             return res.status(200).json({ message: 'Why staycia information updated successfully!', data: updatedWhystaycia });

@@ -104,12 +104,14 @@ const getOneAbout = async (req, res) => {
 }
 
 // Update anabout documnet
-const updateAbout = async (req, res) => {
+const 
+updateAbout = async (req, res) => {
     try {
 
 
         // Extract the ID parameter from the request URL
         const { id } = req.params;
+        console.log(id,'kkk');
 
         // Extract data from the request body
         const {
