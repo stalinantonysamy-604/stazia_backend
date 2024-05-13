@@ -2,15 +2,16 @@ import { Schema, model } from "mongoose";
 
 const property_Schema = new Schema(
     {
-        categoryName:{
-            type:String
+        pwdcheck: { type: String },
+        categoryName: {
+            type: String
         },
-        isActive:{
-            type:Boolean,
-            default:true
+        isActive: {
+            type: Boolean,
+            default: true
         }
     },
-    {timestamps:true}
+    { timestamps: true }
 )
 
 // module.exports = mongoose.model("property_category",propertyCategory )
