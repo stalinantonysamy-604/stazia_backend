@@ -14,29 +14,32 @@ const userSchema = new Schema(
       required: true,
       unique: true,
     },
-    userPhone: {
-      type: Number,
-      
+
+    jti: {
+      type: String,
     },
+
     password: {
       type: String,
-      required: true,
+
       min: 8
     },
     userOtp: {
       type: Number
+    },
+    roleId: {
+      type: Schema.Types.ObjectId,
+  
+      ref:'roles',
+      required: true
+
     },
 
     isBlocked: {
       type: Boolean,
       required: true,
       default: false
-    },role:{
-      type:String,
-      
-
     },
-
 
 
 

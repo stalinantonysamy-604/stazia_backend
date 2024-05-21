@@ -21,6 +21,6 @@ whyStayciaRouter.put('/edit_whystaycia/:id', editWhyStaycia)
 
 
 //status update
-whyStayciaRouter.patch('/udate_whystaycia/:id', updateStatus)
+whyStayciaRouter.put('/udate_whystaycia/:id', updateStatus)
 
 export default whyStayciaRouter

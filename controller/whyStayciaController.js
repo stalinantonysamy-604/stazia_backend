@@ -5,12 +5,12 @@ import whyStayciaModel from "../models/whyStaycia.js";
 const addWhystaycia = async (req, res) => {
     try {
         const { bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
-            whyStayciaTitle, whyStayciaSubTitle, chooseDetails,guestDescription,hostDescription } = req.body
+            whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription } = req.body
 
         const newWhyStaycia = new whyStayciaModel({
 
             bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
-            whyStayciaTitle, whyStayciaSubTitle, chooseDetails,guestDescription,hostDescription
+            whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription
 
         })
 
@@ -29,33 +29,33 @@ const addWhystaycia = async (req, res) => {
 
 //find why stacia
 
-const findStaycia=async(req,res)=>{
-    
+const findStaycia = async (req, res) => {
+
     try {
-        const whyStayciaData=await whyStayciaModel.find().exec()
-       
+        const whyStayciaData = await whyStayciaModel.find().exec()
+
         if (whyStayciaData) {
-            return res.status(200).json({data:whyStayciaData})
-            
+            return res.status(200).json({ data: whyStayciaData })
+
         }
     } catch (error) {
         console.log(error);
         return res.status(400).json({ error: error.message });
-        
+
     }
 }
 
 //find one data
 
-const findOneStaycia=async(req,res)=>{
+const findOneStaycia = async (req, res) => {
     try {
 
-        const {id} =req.params
-        const whyStayciaData=await whyStayciaModel.findById(id)
+        const { id } = req.params
+        const whyStayciaData = await whyStayciaModel.findById(id)
         if (whyStayciaData) {
-            return res.status(200).json({data:whyStayciaData})
+            return res.status(200).json({ data: whyStayciaData })
         }
-        
+
     } catch (error) {
         console.log(error);
         return res.status(400).json({ error: error.message });
@@ -65,43 +65,48 @@ const findOneStaycia=async(req,res)=>{
 
 //edit why staycia
 
-const editWhyStaycia=async(req,res)=>{
+const editWhyStaycia = async (req, res) => {
     try {
-        console.log(req.body,"kkk");
-        const {id} =req.params
+
+        const { id } = req.params
+       
         const { bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
-            whyStayciaTitle, whyStayciaSubTitle, chooseDetails,guestDescription,hostDescription } = req.body
-const updateData={
-    bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
-            whyStayciaTitle, whyStayciaSubTitle, chooseDetails,guestDescription,hostDescription
+            whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription } = req.body
+        const updateData = {
+            bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
+            whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription
 
-}
-  
-  const updatedWhystaycia = await whyStayciaModel.findByIdAndUpdate(
-    id,
-    updateData,
-    { new: true }
-);
-
-if (updatedWhystaycia) {
-    return res.status(200).json({ message: 'Why staycia information updated successfully!', data: updatedWhystaycia });
-} else {
-    
-    return res.status(404).json({ error: 'About information not found' });
-}
+        }
         
+
+
+        const updatedWhystaycia = await whyStayciaModel.findByIdAndUpdate(
+            id,
+            updateData,
+            { new: true }
+        );
+        
+
+        if (updatedWhystaycia) {
+            return res.status(200).json({ message: 'Why staycia information updated successfully!', data: updatedWhystaycia });
+        } else {
+
+            return res.status(404).json({ error: 'About information not found' });
+        }
+
     } catch (error) {
         console.log(error);
         return res.status(400).json({ error: error.message });
-        
+
     }
 }
 
 //status updation
-const updateStatus=async(req,res)=>{
+const updateStatus = async (req, res) => {
     try {
-        const {id}=req.params
-        const updateWhystayciaStatus=await whyStayciaModel.findById(id)
+        const { id } = req.params
+     
+        const updateWhystayciaStatus = await whyStayciaModel.findById(id)
         if (updateWhystayciaStatus.isActive == true) {
             await whyStayciaModel.findByIdAndUpdate(id, { isActive: false })
             const newWhyStaycia = await whyStayciaModel.findById(id)
@@ -118,12 +123,12 @@ const updateStatus=async(req,res)=>{
         else {
             return res.status(400).json({ message: 'Some error' })
         }
-        
+
     } catch (error) {
         console.log(error);
         return res.status(400).json({ error: error.message });
-        
+
     }
 }
 
-export { addWhystaycia,findStaycia,findOneStaycia,editWhyStaycia,updateStatus }
+export { addWhystaycia, findStaycia, findOneStaycia, editWhyStaycia, updateStatus }

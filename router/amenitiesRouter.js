@@ -1,31 +1,34 @@
 import express from 'express'
 //import role controller page
-import {  addAmenities,findAmneties,amenitiesById,updateAmenities,deleteAmenities } from '../controller/amenitiesController.js'
+import {  addAmenities,findAmneties,amenitiesById,updateAmenities,deleteAmenities,adminFindAmneties, searchAmneties } from '../controller/amenitiesController.js'
 const amenitiesRouter = express()
 
-/*create role*/
+/*create amenities*/
 amenitiesRouter.post('/add_amenities', addAmenities)
-/*create role*/
+/*create amenities*/
 
-/*find role*/
+/*find amenities*/
 
-amenitiesRouter.get('/all_amenities', findAmneties)
+amenitiesRouter.get('/admin_all_amenities', adminFindAmneties)
 
-/*find role*/
+/*find amenities*/
+amenitiesRouter.get('/all_amenities', adminFindAmneties)
 
-
-/*find by id role*/
+/*find by id amenities*/
 amenitiesRouter.get('/get_amenities/:id',amenitiesById)
-/*find by id role*/
+/*find by id amenities*/
 
-/*update role  by id */
+/*update amenities  by id */
 amenitiesRouter.put('/update_amenities/:id',updateAmenities)
 
-/*update role  by id */
+/*update amenities  by id */
 
-/*delete role  by id */
-amenitiesRouter.patch('/amenities_status/:id',deleteAmenities)
-/*delete role  by id */
+/*delete amenities  by id */
+amenitiesRouter.put('/amenities_status/:id',deleteAmenities)
+/*delete amenities  by id */
+
+//search amenities
+amenitiesRouter.post("/search-amenities",searchAmneties)
 
 export default amenitiesRouter
 

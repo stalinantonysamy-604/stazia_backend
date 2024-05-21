@@ -12,9 +12,9 @@ landRouter.post('/add_land',addLand)
 landRouter.get('/find_land',findAllLand)
 //find all lands
 
-//find land by id
+//find land user by id
 
-landRouter.get('/find_land_user/:id',findAllLandById)
+landRouter.get('/find_land_user/:id',findAllLandByUserId)
 
 
 landRouter.put('/addReview/:id',addreview)
