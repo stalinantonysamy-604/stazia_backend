@@ -9,6 +9,10 @@ const propertyTypeSchema = new Schema(
         isActive:{
             type:Boolean,
             default:true
+        },
+        isDelete:{
+            type:Boolean,
+            default:false
         }
     },
     {timestamps:true}

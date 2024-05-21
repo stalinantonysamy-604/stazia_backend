@@ -27,6 +27,10 @@ import propertyTypeRoute from "./router/propertyTypeRoute.js"
 
 import income_expense_Router from "./router/income_expense_Router.js"
 
+import contactCategoryRouter from "./router/contactCategoryRouter.js"
+
+import stayciaServicesRouter from "./router/stayciaServicesRouter.js"
+
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
 // const propertyTypeRoute = require ("./Routes/propertyTypeRoute.js")
@@ -75,8 +79,12 @@ app.use("/api/propertyType", propertyTypeRoute)
 
 app.use("/api/income_expense",income_expense_Router)
 
+app.use("/api/contactCategory",contactCategoryRouter)
+
+app.use("/api/stayciaServices",stayciaServicesRouter)
+
 
 //app.use('/api/team', teamRouter)
 app.listen(PORT, () => {
-    console.log(`PORT is ${PORT}` || 8080);
+    console.log(`PORT is ${PORT}` || 9080);
 })

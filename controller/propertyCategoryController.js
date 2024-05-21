@@ -98,14 +98,14 @@ export const getPropertyCategory = async (req, res, next) => {
             _id: id
         })
 
-        console.log("exists",exists)
+        // console.log("exists", exists)
         // console.log("exists.pwdcheck",exists.pwdcheck)
 
-//         let checkpassword = bcryptjs.compareSync(pwwww,exists.pwdcheck)
-// console.log(checkpassword,"checkpassword")
-//         if(!checkpassword) return res.status(400).json({
-//             message:"passwod is wrong"
-//         })
+        //         let checkpassword = bcryptjs.compareSync(pwwww,exists.pwdcheck)
+        // console.log(checkpassword,"checkpassword")
+        //         if(!checkpassword) return res.status(400).json({
+        //             message:"passwod is wrong"
+        //         })
         if (exists) {
             res.status(200).json({
                 message: "success",
@@ -135,15 +135,39 @@ export const editPropertyCategory = async (req, res, next) => {
         })
 
         if (exists) {
-            let updateProperty = await propertyCategoryModel.findOneAndUpdate(
-                { _id: id },
-                { categoryName: categoryName },
-                { new: true }
-            )
-            res.status(200).json({
-                message: "success",
-                data: updateProperty
+
+            const existsidwithcategoryName = await propertyCategoryModel.findOne({
+                categoryName
             })
+            if (existsidwithcategoryName && existsidwithcategoryName._id.toString() == id) {
+                let updateProperty = await propertyCategoryModel.findOneAndUpdate(
+                    { _id: id },
+                    { categoryName: categoryName },
+                    { new: true }
+                )
+                res.status(200).json({
+                    message: "success",
+                    data: updateProperty
+                })
+            }
+
+            else if (existsidwithcategoryName) {
+                res.status(409).json({
+                    message: `${categoryName} is exists`,
+                })
+            }
+            else {
+                let updateProperty = await propertyCategoryModel.findOneAndUpdate(
+                    { _id: id },
+                    { categoryName: categoryName },
+                    { new: true }
+                )
+                res.status(200).json({
+                    message: "success",
+                    data: updateProperty
+                })
+            }
+
         }
 
         else {
