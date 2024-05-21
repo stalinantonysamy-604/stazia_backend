@@ -1,5 +1,5 @@
-import express from 'express'
-const landRouter=express()
+import express from "express";
+const landRouter = express();
 import {
   addLand,
   addreview,
@@ -8,23 +8,20 @@ import {
 } from "../controller/landController.js";
 
 //add land router
-landRouter.post('/add_land',addLand)
+landRouter.post("/add_land", addLand);
 //add land router
-
 
 //find all lands
 
-landRouter.get('/find_land',findAllLand)
+landRouter.get("/find_land", findAllLand);
 //find all lands
 
 //find land user by id
 
 landRouter.get("/find_land_user/:id", findAllLandByUserId);
 
-
-landRouter.put('/addReview/:id',addreview)
+landRouter.put("/addReview/:id", addreview);
 
 //find land by id
 
-
-export default landRouter
+export default landRouter;
