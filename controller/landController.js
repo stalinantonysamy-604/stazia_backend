@@ -323,6 +323,4 @@ const addreview = async (req, res, next) => {
     }
 }
 
-export {
-    addLand, findAllLand, findAllLandById, addreview
-}
+export { addLand, findAllLand, findAllLandByUserId, addreview };

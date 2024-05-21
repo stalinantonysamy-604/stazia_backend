@@ -1,6 +1,11 @@
 import express from 'express'
 const landRouter=express()
-import { addLand, addreview, findAllLand, findAllLandById } from '../controller/landController.js'
+import {
+  addLand,
+  addreview,
+  findAllLand,
+  findAllLandByUserId,
+} from "../controller/landController.js";
 
 //add land router
 landRouter.post('/add_land',addLand)
@@ -14,7 +19,7 @@ landRouter.get('/find_land',findAllLand)
 
 //find land user by id
 
-landRouter.get('/find_land_user/:id',findAllLandByUserId)
+landRouter.get("/find_land_user/:id", findAllLandByUserId);
 
 
 landRouter.put('/addReview/:id',addreview)
