@@ -89,6 +89,47 @@ export const getAllPropertyCategory = async (req, res, next) => {
 
     }
 }
+
+export const getAllActivePropertyCategory = async (req, res, next) => {
+
+    // Pagination parameters
+    const page = parseInt(req.query.page) || 1; // Default to page 1 if not provided
+    const limit = parseInt(req.query.limit) || 10; // Default limit to 10 if not provided
+
+    console.log("req.query", req.query)
+    console.log("page", page)
+    console.log("limit", limit)
+    // Calculate the index of the first document in the current page
+    const startIndex = (page - 1) * limit;
+
+    try {
+        const exists = await propertyCategoryModel.find({
+            isActive:true
+        })
+        // .skip(startIndex)
+        // .limit(limit);
+
+        if (exists.length > 0) {
+            res.status(200).json({
+                message: "success",
+                data: exists
+            })
+        }
+
+        else {
+            res.status(400).json({
+                message: "not exists"
+            })
+        }
+
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        })
+
+    }
+}
+
 export const getPropertyCategory = async (req, res, next) => {
     const { id } = req.params
     // let {pwwww}= req.body

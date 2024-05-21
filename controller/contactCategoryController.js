@@ -55,6 +55,29 @@ export const getallcontactCategory = async (req, res, next) => {
     }
 }
 
+export const getallActivecontactCategory = async (req, res, next) => {
+    try {
+        const exists = await contactCategoryModel.find({
+            isActive: true
+        })
+        if (exists.length > 0) {
+            res.status(200).json({
+                message: "success",
+                data: exists
+            })
+        }
+        else {
+            res.status(400).json({
+                message: "not exists"
+            })
+        }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
 export const getContactCategory = async (req, res, next) => {
     const { id } = req.params
     try {

@@ -17,6 +17,9 @@ const services = new mongoose.Schema({
                 type: Array
             },
         }],
+        serviceBackgroundImage:{
+            type:String
+        },
 
     isActive: {
         type: Boolean,

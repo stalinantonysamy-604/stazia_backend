@@ -63,6 +63,36 @@ export const getAllPropertyType = async (req, res, next) => {
     }
 }
 
+
+export const getAllActivePropertyType = async (req, res, next) => {
+
+    try {
+        const exists = await propertyTypeModel.find({
+            isActive:true
+        })
+
+        if (exists.length > 0) {
+            res.status(200).json({
+                message: "success",
+                data: exists
+            })
+        }
+
+        else {
+            res.status(400).json({
+                message: "not exists"
+            })
+        }
+
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        })
+
+    }
+}
+
+
 export const getPropertyType = async (req, res, next) => {
     const { id } = req.params
     try {
