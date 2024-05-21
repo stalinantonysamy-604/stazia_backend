@@ -11,21 +11,22 @@ import axios from "axios";
 
 const userLogin = async (req, res) => {
     const { userEmail, password } = req.body;
-    console.log(req.body);
+ 
     if (!userEmail || !password) {
+       
         return res.status(400).json({ message: 'Please fill all field' })
 
     }
-
+    
     try {
         const user = await userModel
             .findOne({ userEmail })
-        console.log(user, "user");
+        
 
         // Use UserModel instead of userModel
 
         if (!user) {
-            return res.status(401).json({ message: "User not logged in  " }); // Use return here to exit the function after sending the response
+            return res.status(401).json({ message: "Invalid Email " }); // Use return here to exit the function after sending the response
         }
 
 
@@ -48,7 +49,7 @@ const userLogin = async (req, res) => {
                 token,
             });
         } else {
-            return res.status(401).json({ message: "Invalid email or password" });
+            return res.status(401).json({ message: "Invalid  password" });
         }
     } catch (error) {
         return res.status(500).json({ message: "Internal Server Error" });
@@ -65,7 +66,7 @@ const userLogin = async (req, res) => {
 
 const userGoogleLogin = async (req, res) => {
     try {
-        
+
 
 
         const { idToken } = req.body;
@@ -125,16 +126,16 @@ const userGoogleLogin = async (req, res) => {
 const facebookLogin = async (req, res) => {
     try {
 
-        const {  userId , accessToken } = req.body;
-        if(!userId || userId == '' || !accessToken || accessToken == ''){
-          return  res.status(400).json({ message: "userId and accessToken are required"}); 
+        const { userId, accessToken } = req.body;
+        if (!userId || userId == '' || !accessToken || accessToken == '') {
+            return res.status(400).json({ message: "userId and accessToken are required" });
         }
         let { data } = await getUserByFacebookIdAndAccessToken(accessToken, userId);
         //check if user exist
 
-        var user = await userModel.findOne({ facebookId: data.id});
-        
-        if(user){ 
+        var user = await userModel.findOne({ facebookId: data.id });
+
+        if (user) {
             const token = generateToken(user?._id);
 
             return res.status(200).json({
@@ -146,24 +147,24 @@ const facebookLogin = async (req, res) => {
                 token,
             });
         }
-        else{
-          user = await userModel.create({
-            userName: data.name,
-            userEmail: data.email,
-            facebookId: data.id
-          }) 
-          const token = generateToken(user._id);
+        else {
+            user = await userModel.create({
+                userName: data.name,
+                userEmail: data.email,
+                facebookId: data.id
+            })
+            const token = generateToken(user._id);
             return res.status(200).json({
                 _id: user?._id,
                 name: user?.name,
                 email: user?.email,
-                
-               
+
+
                 token,
             });
-          
+
         }
-    
+
     } catch (error) {
         // Handle error appropriately, you can log it or send an error response
         console.error(error);
@@ -171,11 +172,11 @@ const facebookLogin = async (req, res) => {
     }
 }
 
-let getUserByFacebookIdAndAccessToken = ( accessToken, userId) => {
+let getUserByFacebookIdAndAccessToken = (accessToken, userId) => {
     let urlGraphFacebook = `https://graph.facebook.com/v2.11/${userId}?fields=id,name,email&access_token=${accessToken}`;
     let result = axios.get(urlGraphFacebook);
     return result;
 }
 
 
-export { userLogin, userGoogleLogin,facebookLogin }
+export { userLogin, userGoogleLogin, facebookLogin }

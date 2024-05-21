@@ -27,9 +27,9 @@ const forgetPassword = async (req, res) => {
        
         if (userExists) {
             const otp = sendMail(userEmail, res);
-            console.log(otp);
+           
        await userModel.updateOne({ userEmail }, { userOtp:otp }); 
-    console.log(userModel,"ll");
+ 
             forgetData.userEmail = userEmail
             return res.status(200).json({ messge: 'Otp sent successfully' })
         } else {

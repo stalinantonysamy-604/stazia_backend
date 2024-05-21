@@ -15,16 +15,16 @@ const whyStayciaSchema = new Schema({
 
     },
     whyStayciaPoints: [
-     {
-        title : {
-            type: String,
-            required: true
-               
-            },description:{
+        {
+            title: {
                 type: String,
-            required: true
+                required: true
+
+            }, description: {
+                type: String,
+                required: true
             }
-     }
+        }
     ],
     whyStayciaVideo: [
         {

@@ -1,10 +1,13 @@
 //import user model
 import userModel from "../../models/user/userModel.js";
+import EmailHistory from "../../models/emailHistory.js";
 
 //mongo-sanitize for avoid sqlinjection
 import sanitize from 'mongo-sanitize';
+import jwt from 'jsonwebtoken'
+import bcrypt from 'bcryptjs'
 
-
+import { sendActivationEmail } from "../../utilitis/sendActivationEmail.js";
 
 
 // import token genarator
@@ -20,19 +23,14 @@ const userRgiser = async (req, res) => {
 
         // Check if any required field is missing
         const { userName, userEmail, password, confirmPassword } = req.body
-        if (!userName || !userEmail  || !password || !confirmPassword) {
+
+        if (!userName || !userEmail || !password || !confirmPassword) {
             return res.status(401).json({ message: 'Please fill all fields' });
 
         }
 
 
-        const userExists = await userModel.findOne({ userEmail });
-      
-
-
-        if (userExists) {
-            return res.status(409).json({ message: "User already exists" });
-        }
+       
 
         // Validate email format
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,10 +38,7 @@ const userRgiser = async (req, res) => {
             return res.status(401).json({ message: 'Invalid email format' });
         }
 
-        // Validate phone number format (assuming a simple validation for 10 digits)
-       // if (!/^\d{10}$/.test(userPhone)) {
-           // return res.status(401).json({ message: 'Invalid phone number format' });
-     //   }
+
 
         // Validate password length
         const passwordRegex = /^(?=.{8,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
@@ -58,22 +53,14 @@ const userRgiser = async (req, res) => {
 
 
 
-        const userData = await userModel.create({
-            userName: sanitize(userName),
-            userEmail: sanitize(userEmail),
-           // userPhone: sanitize(userPhone),
-            password: sanitize(password),
-        });
+        const token = jwt.sign({ userName, userEmail, password }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        const emailSent = await sendActivationEmail(userEmail, token);
+        if (!emailSent) {
+            return res.status(500).json({ message: 'You have exceeded the maximum email limit for today.' });
+        }
 
-        const token = generateToken(userData._id);
-        return res.status(200).json({
-            _id: userData?._id,
-            name: userData?.userName,
-            email: userData?.userEmail,
-           // phone: userData?.userPhone,
+        return res.status(200).json({ message: 'Registration successful! Please check your email to activate your account.' });
 
-            token,
-        });
 
 
 
@@ -81,7 +68,7 @@ const userRgiser = async (req, res) => {
 
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ message: "An error occurred" });
+        return res.status(500).json({ message: error.message });
     }
 }
 
@@ -90,9 +77,65 @@ const userRgiser = async (req, res) => {
 
 
 
+//***********user verify register ************//
+
+const userVerify = async (req, res) => {
+    try {
+        const { token } = req.params;
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const { userName, userEmail, password } = decoded;
+
+
+        const existingUser = await userModel.findOne({ userEmail });
+        if (existingUser) {
+
+            return res.status(400).json({ message: 'User already activated or exists.' });
+        }
+
+        const userData = new userModel({
+            userName: sanitize(userName),
+            userEmail: sanitize(userEmail),
+            password: await bcrypt.hash(password, 10),
+            roleId:sanitize('664b117314fe144c076865a0')
+
+        });
+        await userData.save()
+        await EmailHistory.deleteMany({ userEmail });
+
+
+        const token1 = generateToken(userData._id);
+        return res.status(200).json({
+            _id: userData?._id,
+            name: userData?.userName,
+            email: userData?.userEmail,
+
+
+            token: token1,
+        });
+
+
+    } catch (error) {
+        console.log(error);
+        res.status(400).json({ message: 'Invalid or expired token.' });
+
+    }
+}
+
+
+
+
+//***********user verify register ************//
+
+
+
+
+
+
 
 
 export {
     userRgiser,
+    userVerify
 
 }

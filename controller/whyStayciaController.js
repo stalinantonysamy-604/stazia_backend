@@ -69,7 +69,7 @@ const editWhyStaycia = async (req, res) => {
     try {
 
         const { id } = req.params
-        console.log(id);
+       
         const { bannerImage, mainTitle, subTitle, whyStayciaPoints, whyStayciaVideo, guestImage, guestTitle, guestHouseDetails, hostImage, hostTitle, hostHouseDetails,
             whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription } = req.body
         const updateData = {
@@ -77,7 +77,7 @@ const editWhyStaycia = async (req, res) => {
             whyStayciaTitle, whyStayciaSubTitle, chooseDetails, guestDescription, hostDescription
 
         }
-        console.log(req.params,"lll");
+        
 
 
         const updatedWhystaycia = await whyStayciaModel.findByIdAndUpdate(
@@ -105,6 +105,7 @@ const editWhyStaycia = async (req, res) => {
 const updateStatus = async (req, res) => {
     try {
         const { id } = req.params
+     
         const updateWhystayciaStatus = await whyStayciaModel.findById(id)
         if (updateWhystayciaStatus.isActive == true) {
             await whyStayciaModel.findByIdAndUpdate(id, { isActive: false })
