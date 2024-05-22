@@ -17,7 +17,7 @@ const addAmenities = async (req, res) => {
         }
         const existingAmenities = await amenitiesModel.findOne({ amenities: { $regex: new RegExp('^' + (amenities) + '$', 'i') } });
         if (existingAmenities) {
-            return res.status(400).json({ message: 'Data Already exist ' });
+            return res.status(409).json({ message: 'Data Already exist ' });
         }
         const amenitiesData = await amenitiesModel.create({
             amenities
@@ -114,35 +114,39 @@ const amenitiesById = async (req, res) => {
 
 //update amenities
 const updateAmenities = async (req, res) => {
+    const { id } = req.params;
+    const { amenities } = req.body;
+
     try {
-        const { id } = req.params
-        const { amenities } = req.body;
-        console.log(req.body);
-        if (!amenities) {
+        const existingAmenity = await amenitiesModel.findById(id);
 
-            return res.status(401).json({ message: 'Please fill all fields' })
-
+        if (!existingAmenity) {
+            return res.status(404).json({ message: "Amenity not found" });
         }
 
-        const amenitiesData = await amenitiesModel.findByIdAndUpdate(
-            id,
-            { amenities: sanitize(amenities) },
-            { new: true }
-        ).exec();
+        // Check if the new amenities value already exists in another document
+        const duplicateAmenity = await amenitiesModel.findOne({ amenities });
 
-        if (amenitiesData) {
-            return res.status(200).json({ data: amenitiesData });
-        } else {
-            return res.status(404).json({ message: 'Role not found' });
+        if (duplicateAmenity && duplicateAmenity._id.toString() !== id) {
+            console.log(`${amenities} already exists`);
+            return res.status(409).json({ message: `${amenities} already exists` });
         }
 
+        // Update the amenities
+        existingAmenity.amenities = amenities;
+        await existingAmenity.save();
 
+        res.status(200).json({
+            message: "Success",
+            data: existingAmenity
+        });
     } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: 'Internal server error' });
-
+        res.status(500).json({ message: error.message });
     }
-}
+};
+
+export default updateAmenities;
+
 
 //update amenities
 
