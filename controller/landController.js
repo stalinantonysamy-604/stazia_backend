@@ -4,29 +4,30 @@ import landModels from "../models/landModel.js";
 const objectId = mongoose.Types.ObjectId
 //add land
 const addLand = async (req, res) => {
+    console.log(req.body, "llll");
     try {
-        const { userId,
-            propertyTitle,
+        const { userName,
+            title,
             description,
-            type,
+            types,
             price,
             area,
             rooms,
             address,
-            state,
+            countyState,
             city,
             neighbourhood,
-            zip,
-            country,
+            zipCode,
+
             propertyId,
-            areaSize,
+            propertyASize,
             sizePrefix,
             landArea,
             bedrooms,
             bathrooms,
-            garage,
+            garages,
             garagaeSize,
-            yearBuilt,
+            yearBuild,
             videoUrl,
             amenities,
             propertyImage,
@@ -35,74 +36,43 @@ const addLand = async (req, res) => {
             planBedrooms,
             planBathrooms,
             planPrice,
-            pricePostfix,
+            planPostfix,
             planSize,
-            planImage
+            planImage,
+
+            commission,
+            categoryies
 
 
         } = req.body
-        
 
-        if (!userId,
-            !propertyTitle,
-            !description,
-            !type,
-            !price,
-            !area,
-            !rooms,
-            !address,
-            !state,
-            !city,
-            !neighbourhood,
-            !zip,
-            !country,
-            !propertyId,
-            !areaSize,
-            !sizePrefix,
-            !landArea,
-            !bedrooms,
-            !bathrooms,
-            !garage,
-            !garagaeSize,
-            !yearBuilt,
-            !videoUrl,
-            !amenities,
-            !propertyImage,
-            !attachments,
-            !planDescription,
-            !planBedrooms,
-            !planBathrooms,
-            !planPrice,
-            !pricePostfix,
-            !planSize,
-            !planImage) {
-            res.staus(400).json({ message: 'Please fill all fields' })
 
-        }
 
         const landData = await landModels.create({
-            userId,
-            propertyTitle,
+            userId: userName,
+            propertyTitle: title,
             description,
-            type,
+            type: types,
+            category: categoryies,
             price,
+            commission,
             area,
             rooms,
             address,
-            state,
+            state: countyState,
             city,
             neighbourhood,
-            zip,
-            country,
+            zip: zipCode,
+            country:'Dubai',
             propertyId,
-            areaSize,
+            areaSize: propertyASize,
             sizePrefix,
             landArea,
             bedrooms,
             bathrooms,
-            garage,
+            garage: garages,
             garagaeSize,
-            yearBuilt,
+            yearBuilt: yearBuild,
             videoUrl,
             amenities,
             propertyImage,
@@ -111,15 +81,16 @@ const addLand = async (req, res) => {
             planBedrooms,
             planBathrooms,
             planPrice,
-            pricePostfix,
+            pricePostfix: planPostfix,
             planSize,
-            planImage
+            planImage,
+            commission
 
         })
 
         if (landData) {
 
-            return res.status(200).json({ landData })
+            return res.status(200).json({ message: 'success ' })
 
         } else {
             return res.status(402).json({ message: 'Please check the field' })
@@ -144,12 +115,40 @@ const addLand = async (req, res) => {
 
 const findAllLand = async (req, res) => {
     try {
-        const landData = await landModels.find().populate('userId').exec()
-        if (landData) {
-            return res.status(200).json({ landData })
+        const { search } = req.query;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+        const total = await landModels.find().countDocuments()
+        let query = {};
+        if (search) {
+            query = { propertyTitle: new RegExp(search, "i") };
+            const landModelsData = await landModels.find(query).populate('userId').populate('type').populate('category').populate('amenities')
+                .skip(skip)
+                .limit(limit)
+                .exec();
+            if (landModelsData.length == 0) {
 
+
+                return res.status(404).json({ message: 'No data found', success: false });
+
+            } else {
+
+                console.log(landModelsData);
+                return res.status(200).json({ data: landModelsData, success: true, total });
+            }
+        }
+        const landModelsData = await landModels.find(query).populate('userId').populate('type').populate('category').populate('amenities')
+            .skip(skip)
+            .limit(limit)
+            .exec();
+
+
+
+        if (landModelsData.length > 0) {
+            return res.status(200).json({ data: landModelsData, total, success: true });
         } else {
-            return res.status(402).json({ messge: 'No data ' })
+            return res.status(404).json({ message: 'No data found', success: false });
         }
     } catch (error) {
         console.log(error);
@@ -166,9 +165,9 @@ const findAllLandByUserId = async (req, res) => {
         const { id } = req.params;
         console.log(req.params);
         const landData = await landModels.find({ userId: id });
-        
+
         if (landData) {
-            return res.status(200).json({ data:landData });
+            return res.status(200).json({ data: landData });
         } else {
             return res.status(401).json({ message: 'No lands are available' });
         }
@@ -202,7 +201,7 @@ const addreview = async (req, res, next) => {
     // ],
     const { id } = req.params
     const { reviewTitle, description, ratingNumber, reviewUser } = req.body
-      
+
     if (!ratingNumber) {
         return res.status(400).json({
             message: "Please select the rating"
@@ -299,7 +298,7 @@ const addreview = async (req, res, next) => {
 
                 ])
                 const updateOverallRating = await landModels.findByIdAndUpdate(id, { overAllRating: ratingCalculation[0]?.average }, { new: true })
-       
+
 
                 res.status(200).json({
                     message: "success",

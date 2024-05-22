@@ -1,8 +1,8 @@
 import { Schema, model } from "mongoose";
 
 const landSchema = new Schema({
-    overAllRating:{
-        type:Number
+    overAllRating: {
+        type: Number
     },
 
     reviews: [
@@ -45,14 +45,16 @@ const landSchema = new Schema({
 
     },
     type: {
-        type: String,
+        type: Schema.Types.ObjectId,
+        ref: 'property_type',
         required: true
 
     },
-    status: {
-        type: Boolean,
+    category: {
+        type: Schema.Types.ObjectId,
+        ref: 'property_category',
         required: true,
-        default: true
+
     },
     price: {
         type: Number,
@@ -141,13 +143,13 @@ const landSchema = new Schema({
     }],
     propertyImage: [{
         type: String,
-        required: true
+
 
 
     }],
     attachments: {
         type: String,
-        required: true
+
 
     },
     planDescription: {
@@ -172,14 +174,25 @@ const landSchema = new Schema({
     },
     planSize: {
         type: String,
-        required: true
+
     },
     planImage: [{
         type: String,
-        required: true
+
 
 
     }],
+    commission: {
+        type: Number,
+        required: true
+
+    },
+    
+    createdBy: {
+        type: String,
+        default: 'staycia'
+
+    },
     createdAt: {
         type: Date,
         required: true,

@@ -17,7 +17,7 @@ import roleRouter from './router/roleRouter.js';
 import landRouter from './router/landRouter.js';
 
 import amenitiesRouter from './router/amenitiesRouter.js';
-
+import usersData from './router/allUsersRouter.js'
 
 import aboutRouter from './router/aboutRouter.js';
 import whyStayciaRouter from './router/whyStayciaRouter.js';
@@ -30,6 +30,10 @@ import income_expense_Router from "./router/income_expense_Router.js"
 import contactCategoryRouter from "./router/contactCategoryRouter.js"
 
 import stayciaServicesRouter from "./router/stayciaServicesRouter.js"
+
+import adminAuth from './router/adminAuth.js';
+
+import subAdminRouter from './router/subAdminAuth.js';
 
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
@@ -82,6 +86,19 @@ app.use("/api/income_expense",income_expense_Router)
 app.use("/api/contactCategory",contactCategoryRouter)
 
 app.use("/api/stayciaServices",stayciaServicesRouter)
+
+/*admin login route*/
+app.use("/api/admin",adminAuth)
+/*admin login route*/
+
+/*admin user */
+app.use("/api/user",usersData)
+/*admin  route*/
+
+//subadmin auth route
+app.use("/api/subadmin",subAdminRouter)
+//subadmin auth route
+    
 
 
 //app.use('/api/team', teamRouter)
