@@ -31,6 +31,9 @@ import contactCategoryRouter from "./router/contactCategoryRouter.js"
 
 import stayciaServicesRouter from "./router/stayciaServicesRouter.js"
 
+import menuRouter from "./router/menuRouter.js"
+
+
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
 // const propertyTypeRoute = require ("./Routes/propertyTypeRoute.js")
@@ -82,6 +85,9 @@ app.use("/api/income_expense",income_expense_Router)
 app.use("/api/contactCategory",contactCategoryRouter)
 
 app.use("/api/stayciaServices",stayciaServicesRouter)
+
+app.use("/api/menu",menuRouter)
+
 
 
 //app.use('/api/team', teamRouter)
