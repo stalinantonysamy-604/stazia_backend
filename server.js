@@ -34,6 +34,8 @@ import stayciaServicesRouter from "./router/stayciaServicesRouter.js"
 import adminAuth from './router/adminAuth.js';
 
 import subAdminRouter from './router/subAdminAuth.js';
+import menuRouter from "./router/menuRouter.js"
+
 
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
@@ -99,6 +101,8 @@ app.use("/api/user",usersData)
 app.use("/api/subadmin",subAdminRouter)
 //subadmin auth route
     
+app.use("/api/menu",menuRouter)
+
 
 
 //app.use('/api/team', teamRouter)

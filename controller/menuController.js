@@ -1,0 +1,201 @@
+import menuModel from "../models/menuModel.js"
+
+export const createMenu = async (req, res, next) => {
+    const { menu_type, menu_name, navigate_name, order, icon_name, level, is_navigate, createdby, parent } = req.body
+    if (!menu_type) {
+        return res.status(400).json({
+            message: "Please enter menu_type"
+        })
+    }
+    if (!menu_name) {
+        return res.status(400).json({
+            message: "Please enter menu_name"
+        })
+    }
+    if (!navigate_name) {
+        return res.status(400).json({
+            message: "Please enter navigate_name"
+        })
+    }
+    if (!order) {
+        return res.status(400).json({
+            message: "Please enter order"
+        })
+    }
+    if (!icon_name) {
+        return res.status(400).json({
+            message: "Please enter icon_name"
+        })
+    }
+    if (!level) {
+        return res.status(400).json({
+            message: "Please enter level"
+        })
+    }
+    // if (!is_navigate) {
+    //     return res.status(400).json({
+    //         message: "Please enter is_navigate"
+    //     })
+    // }
+    // if (!createdby) {
+    //     return res.status(400).json({
+    //         message: "Please enter createdby"
+    //     })
+    // }
+    try {
+        const findoneMenu = await menuModel.findOne({
+            menu_name, level
+        })
+
+        if (findoneMenu) {
+            res.status(409).json({
+                message: `${menu_name, level} already exists`
+            })
+        }
+        else {
+            const value = {
+                menu_type,
+                menu_name,
+                navigate_name,
+                order,
+                icon_name,
+                level,
+                is_navigate,
+                // createdby,
+                parent
+            }
+            const menuCreate = await menuModel.create(value)
+            res.status(201).json({
+                message: "success",
+                data: menuCreate
+            })
+        }
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+// Function to build the tree structure with ordering
+function createCategoies(categories, parent = null) {
+    const categoryList = [];
+    let category;
+    if (parent == null) {
+        category = categories.filter((cat) => cat.parent == undefined);
+    } else {
+        category = categories.filter((cat) => cat.parent?.toString() == parent);
+    }
+    category.sort((a, b) => a.order - b.order);
+
+    for (let cate of category) {
+        // console.log("Dddd", cate);
+        categoryList.push({
+            _id: cate._id,
+            parent: cate.parent,
+            menu_name: cate.menu_name,
+            order: cate.order,
+            children: createCategoies(categories, cate._id),
+        });
+    }
+    return categoryList;
+}
+export const getAllMenu = async (req, res, next) => {
+    try {
+        const exists = await menuModel.find({
+            isActive: true
+        })
+        if (exists.length > 0) {
+            const catelist = await createCategoies(exists);
+
+            // const tree = buildTree(exists);
+            // const menus = await menuModel.aggregate([
+            //     // Match only active menus
+            //     { $match: { isActive: true } },
+            //     // Sort by the 'order' field
+            //     { $sort: { order: 1 } },
+            //     // Build the tree structure
+            //     {
+            //         $graphLookup: {
+            //             from: "menudetails", // Your collection name
+            //             startWith: "$_id",
+            //             connectFromField: "_id",
+            //             connectToField: "parent",
+            //             as: "children",
+            //             maxDepth: 5, // Maximum tree depth, adjust as needed
+            //             depthField: "level"
+            //         }
+            //     },
+            //     // Match top-level items (parent: null)
+            //     { $match: { parent: null } }
+            // ]);
+            // const menus = await menuModel.aggregate([
+            //     // Match only active menus
+            //     { $match: { isActive: true } },
+            //     // Sort by the 'order' field
+            //     { $sort: { order: 1 } },
+            //     // Build the tree structure
+            //     {
+            //         $graphLookup: {
+            //             from: "menudetails", // Your collection name
+            //             startWith: "$_id",
+            //             connectFromField: "_id",
+            //             connectToField: "parent",
+            //             as: "children",
+            //             maxDepth: 5, // Maximum tree depth, adjust as needed
+            //             depthField: "level"
+            //         }
+            //     },
+            //     // Unwind the children array
+            //     { $unwind: { path: "$children", preserveNullAndEmptyArrays: true } },
+            //     // Sort children by order
+            //     { $sort: { "children.order": 1 } },
+            //     // Group back to arrays
+            //     {
+            //         $group: {
+            //             _id: "$_id",
+            //             menu_type: { $first: "$menu_type" },
+            //             menu_name: { $first: "$menu_name" },
+            //             navigate_name: { $first: "$navigate_name" },
+            //             parent: { $first: "$parent" },
+            //             order: { $first: "$order" },
+            //             icon_name: { $first: "$icon_name" },
+            //             level: { $first: "$level" },
+            //             is_navigate: { $first: "$is_navigate" },
+            //             is_m_create: { $first: "$is_m_create" },
+            //             is_m_view: { $first: "$is_m_view" },
+            //             is_m_update: { $first: "$is_m_update" },
+            //             is_m_delete: { $first: "$is_m_delete" },
+            //             isActive: { $first: "$isActive" },
+            //             isDelete: { $first: "$isDelete" },
+            //             createdAt: { $first: "$createdAt" },
+            //             updatedAt: { $first: "$updatedAt" },
+            //             // __v: { $first: "$__v" },
+            //             children: { $push: "$children" }
+            //         }
+            //     },
+            //     // Sort the top-level items
+            //     { $sort: { order: 1 } },
+            //     // Match top-level items (parent: null)
+            //     { $match: { parent: null } }
+            // // ]);
+
+            res.status(200).json({
+                message: "success",
+                data: exists, catelist
+                // menus
+            })
+        }
+        else {
+            res.status(400).json({
+                message: "not exists"
+            })
+        }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
