@@ -5,6 +5,30 @@ const roleSchema=new Schema({
         type:String,
         required:true
     },
+    menu_allowed_frontend:[
+        {
+            menu_id:{
+                type: Schema.Types.ObjectId,
+                ref: "menudetails",
+            },
+            is_m_create: {
+                type: Boolean,
+                default: false
+            },
+            is_m_view: {
+                type: Boolean,
+                default: false
+            },
+            is_m_update: {
+                type: Boolean,
+                default: false
+            },
+            is_m_delete: {
+                type: Boolean,
+                default: false
+            },
+        }
+    ],
     isActive:{
         type:Boolean,
        // required:true,

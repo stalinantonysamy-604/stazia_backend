@@ -57,6 +57,6 @@ const menuSchema = new mongoose.Schema({
     }
 }, { timestamps: true })
 
-const menu = mongoose.model("menuDetails", menuSchema)
+const menu = mongoose.model("menudetails", menuSchema)
 
 export default menu

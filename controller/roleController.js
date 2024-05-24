@@ -4,13 +4,17 @@ import ExcelJS from 'exceljs';
 
 const addRole = async (req, res) => {
   try {
-    const { roleName } = req.body;
+    const { roleName,menu_allowed_frontend } = req.body;
 
     // Validate roleName
     if (!roleName) {
       return res.status(400).json({ message: 'Please provide a role name' });
     }
-
+    if (!menu_allowed_frontend ||
+        menu_allowed_frontend.length==0) {
+        return res.status(400).json({ message: 'Please provide a menu_allowed_frontend' });
+      }
+  
     // Check for existing role with case-insensitive comparison
     const existingRole = await roleModel.findOne({ roleName: { $regex: new RegExp('^' + mongoSanitize(roleName) + '$', 'i') } });
     if (existingRole) {
@@ -19,7 +23,8 @@ const addRole = async (req, res) => {
 
     // Create and save the role in MongoDB
     const newRole = await roleModel.create({
-      roleName: mongoSanitize(roleName)
+      roleName: mongoSanitize(roleName),
+      menu_allowed_frontend
     });
 
    
