@@ -58,6 +58,13 @@ app.use(mongoSanitize());
 // Use Helmet!
 app.use(helmet());
 
+
+
+app.use("/", function (req, res) {
+  res.status = 200;
+  res.json({ status: "Welcome Staycia" });
+});
+
 /*user route*/
 app.use("/api/auth", userRouter);
 /*user route*/
