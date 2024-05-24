@@ -39,7 +39,7 @@ artifacts:
     - server.js
     - package-lock.json
     - package.json
-    # - .ebextensions/**/*
-    # - .platform/**/*
+    - .ebextensions/**/*
+    - .platform/**/*
 
    
