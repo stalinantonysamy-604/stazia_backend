@@ -1,4 +1,6 @@
 import menuModel from "../models/menuModel.js"
+import userModel from "../models/user/userModel.js"
+
 
 export const createMenu = async (req, res, next) => {
     const { menu_type, menu_name, navigate_name, order, icon_name, level, is_navigate, createdby, parent } = req.body
@@ -107,6 +109,7 @@ export const getAllMenu = async (req, res, next) => {
         const exists = await menuModel.find({
             isActive: true
         })
+        // .select("is_m_create is_m_view is_m_update is_m_delete")
         if (exists.length > 0) {
             const catelist = await createCategoies(exists);
 
@@ -184,8 +187,72 @@ export const getAllMenu = async (req, res, next) => {
 
             res.status(200).json({
                 message: "success",
-                data: exists, catelist
+                data: exists,
+                catelist
                 // menus
+            })
+        }
+        else {
+            res.status(400).json({
+                message: "not exists"
+            })
+        }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+export const getAllrolebaseMenu = async (req, res, next) => {
+    let loginid = req.user
+    // console.log("h", loginid)
+    try {
+        const exists = await userModel.findOne({
+            _id: loginid,
+            // isActive: true
+        }).populate({
+            path: "roleId",
+            populate: {
+                path: "menu_allowed_frontend._id",
+                model: "menudetails"
+            },
+            // select: "menu_allowed_frontend"
+        })
+        // .select("is_m_create is_m_view is_m_update is_m_delete")
+        if (exists) {
+
+            // console.log("aaa", exists?.roleId?.menu_allowed_frontend)
+
+            let newConcept = await exists?.roleId?.menu_allowed_frontend?.
+                filter(item =>
+                    (item.is_m_create === true && item._id.is_m_create === true)
+                    || (item.is_m_view === true && item._id.is_m_view === true)
+                ).map(items => {
+                    return {
+                        "is_m_create": items.is_m_create,
+                        "is_m_view": items.is_m_view,
+                        "is_m_update": items.is_m_update,
+                        "is_m_delete": items.is_m_delete,
+                        "_id": items._id._id,
+                        "menu_type": items._id.menu_type,
+                        "menu_name": items._id.menu_name,
+                        "navigate_name": items._id.navigate_name,
+                        "parent": items._id.parent,
+                        "order": items._id.order,
+                        "icon_name": items._id.icon_name,
+                        "level": items._id.level,
+                    }
+                })
+            const catelist = await createCategoies(newConcept);
+
+            res.status(200).json({
+                message: "success",
+                // data: exists,
+                // newConcept,
+                catelist
+
             })
         }
         else {
