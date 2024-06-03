@@ -1,6 +1,7 @@
 // const propertyCategoryModel = require ("../Models/propertyCategoryModel.js")
 import propertyCategoryModel from "../models/propertyCategoryModel.js"
 import bcryptjs from 'bcryptjs'
+
 export const propertyCategoryCreate = async (req, res, next) => {
     const { categoryName, pwd } = req.body
 
@@ -252,6 +253,62 @@ export const enableDisableCategory = async (req, res, next) => {
         })
     }
 }
+
+export const getAllPropertyCategoryPagination = async (req, res, next) => {
+    const {page=1, limit=10, search=''} = req.query
+    try {
+        const searchQuery = search ? {categoryName: new RegExp(search ,'i')} : {}
+        const total = await propertyCategoryModel.countDocuments(searchQuery)
+        const paginationcategory = await propertyCategoryModel.find(searchQuery)
+        .skip((page-1)*limit)
+        .limit(parseInt(limit))
+        res.status(200).json({
+            message:"success",
+            data:paginationcategory,
+            total,
+            page,
+            pages:Math.ceil(total/limit)
+        })
+    } catch (error) {
+        res.status(500).json({
+            message:error.message
+        })
+    }
+}
+
+export const getAllActivePropertyCategoryPagination = async (req, res, next) => {
+    const { page = 1, limit = 10, search = '', isActive = true} = req.query;
+
+    try {
+       
+        const searchQuery = {
+            isActive:isActive === 'true',
+            ...(search && { categoryName: new RegExp(search, 'i') })
+        };
+
+       
+        const total = await propertyCategoryModel.countDocuments(searchQuery);
+
+        
+        const paginationCategory = await propertyCategoryModel.find(searchQuery)
+            .skip((page - 1) * limit)
+            .limit(parseInt(limit));
+
+        
+        res.status(200).json({
+            message: "success",
+            data: paginationCategory,
+            total,
+            page,
+            pages: Math.ceil(total / limit)
+        });
+    } catch (error) {
+       
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
 
 // export const deleteProperty =  async (req, res) => {
 //     const {id} = req.params

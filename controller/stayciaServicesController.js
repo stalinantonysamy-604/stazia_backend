@@ -1,7 +1,7 @@
 import stayciaServicesModel from "../models/stayciaServicesModel.js"
 
 export const createServices = async (req, res, next) => {
-    const { servicesName, servicesDetails,serviceBackgroundImage } = req.body
+    const { servicesName, servicesDetails, serviceBackgroundImage } = req.body
     if (!servicesName) {
         return res.status(400).json({
             message: "Please enter servicesName"
@@ -116,9 +116,30 @@ export const getServices = async (req, res, next) => {
     }
 }
 
+export const getAllServicesNameList = async (req, res, next) => {
+    try {
+        const exists = await stayciaServicesModel.find({ isActive: true }).select("-servicesDetails")
+        if (exists) {
+            res.status(200).json({
+                message: "success",
+                data: exists
+            })
+        }
+        else {
+            res.status(400).json({
+                message: "id not exists"
+            })
+        }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
 export const editServices = async (req, res, next) => {
     const { id } = req.params
-    const { servicesName, servicesDetails,serviceBackgroundImage } = req.body
+    const { servicesName, servicesDetails, serviceBackgroundImage } = req.body
     try {
         const exists = await stayciaServicesModel.findOne({
             _id: id
@@ -132,7 +153,7 @@ export const editServices = async (req, res, next) => {
             if (existsServices && existsServices._id.toString() == id) {
                 let update = await stayciaServicesModel.findOneAndUpdate(
                     { _id: id },
-                    { servicesName: servicesName, servicesDetails ,serviceBackgroundImage},
+                    { servicesName: servicesName, servicesDetails, serviceBackgroundImage },
                     { new: true }
                 )
                 res.status(200).json({
@@ -149,7 +170,7 @@ export const editServices = async (req, res, next) => {
             else {
                 let updateServices = await stayciaServicesModel.findOneAndUpdate(
                     { _id: id },
-                    { servicesName: servicesName, servicesDetails,serviceBackgroundImage },
+                    { servicesName: servicesName, servicesDetails, serviceBackgroundImage },
                     { new: true }
                 )
                 res.status(200).json({
