@@ -1,11 +1,13 @@
 // import token genarator
 import generateToken from "../utilitis/genrateToken.js";
-
+import jwt from "jsonwebtoken";
+  
 //admin Login
 
 import userModel from "../models/user/adminpanleUser.js";
+import { sendMail } from "../utilitis/adminmailSender.js";
 
-
+import EmailHistory from "../models/adminemailHistory.js"
 
 // admin register
 
@@ -98,25 +100,35 @@ const adminforgetPassword = async (req, res) => {
     const { userEmail } = req.body;
 
     const userExists = await userModel.findOne({ userEmail });
+    console.log(userEmail,"djhf", userExists);
 
     if (userExists) {
-      if (userExists && userExists.account_type != "0") {
-        return res.status(400).json({
-          message: "User not exits with this email",
-        });
-      } else {
-        const otp = sendMail(userEmail, res);
-   if (!otp) {
-     return res.status(500).json({
-       message: "You have exceeded the maximum email limit for today.",
-     });
-   }
+      // if (userExists && userExists.account_type != "0") {
+      //   return res.status(400).json({
+      //     message: "User not exits with this email",
+      //   });
+      // } else {
+      
+               const token = jwt.sign({ userEmail }, process.env.JWT_SECRET, {
+                 expiresIn: "10m",
+               });
+
+               const otp = await sendMail(userEmail, token);
+               console.log(otp, "otp");
+               if (!otp) {
+                 return res.status(500).json({
+                   message:
+                     "You have exceeded the maximum email limit for today.",
+                 });
+               }
+
         await userModel.updateOne({ userEmail }, { userOtp: otp });
 
         // forgetData.userEmail = userEmail;
         return res.status(200).json({ message: "Otp sent successfully" });
       }
-    } else {
+  // }
+     else {
       return res
         .status(400)
         .json({ message: "Email is not correct Please check your Email " });
@@ -157,47 +169,53 @@ const adminverifyForgetPassword = async (req, res) => {
 //***********user verify otp ************//
 //***********user new password ************//
 const adminnewPassword = async (req, res) => {
-    try {
-        const userEmail = forgetData.userEmail; // Assuming forgetData is defined elsewhere
-        console.log(forgetData);
-        const { password } = req.body;
-        
-        userModel.findOne({ userEmail }).then((user) => {
-            const saltRounds = 10; // You can adjust the number of salt rounds as needed
-            bcrypt.hash(password, saltRounds, async (err, hash) => {
-                if (err) {
-                    return res.status(500).send({
-                        message: err.message || "Some error occurred while hashing the password",
-                    });
-                }
-                
-                try {
-                    const updatedUser = await userModel.findOneAndUpdate(
-                        { userEmail },
-                        { password: hash, $unset: { userOtp: "" } }, // Unset userOtp field
-                        { returnOriginal: false } // Ensure to get the updated document
-                    );
+  
+try {
+  const { token } = req.body;
+  console.log(req.body.password);
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const { userEmail } = decoded;
+  const { password } = req.body;
 
-                    if (!updatedUser) {
-                        return res.status(404).send({
-                            message: `Cannot update user with ID: ${userEmail}. User not found.`,
-                        });
-                    }
-
-                    await EmailHistory.deleteMany({ userEmail });
-                    return res.status(200).json({
-                        message: "Successfully updated password and deleted OTP",
-                    });
-                } catch (error) {
-                    console.log(error);
-                    return res.status(500).json({ message: "Error updating user information" });
-                }
-            });
+  userModel.findOne({ userEmail }).then((user) => {
+    const saltRounds = 10; // You can adjust the number of salt rounds as needed
+    bcrypt.hash(password, saltRounds, async (err, hash) => {
+      if (err) {
+        return res.status(500).send({
+          message:
+            err.message || "Some error occurred while hashing the password",
         });
-    } catch (error) {
+      }
+
+      try {
+        const updatedUser = await userModel.findOneAndUpdate(
+          { userEmail },
+          { password: hash },
+          { returnOriginal: false } // Ensure to get the updated document
+        );
+
+        if (!updatedUser) {
+          return res.status(404).send({
+            message: `Cannot update user with ID: ${userEmail}. User not found.`,
+          });
+        }
+
+        await EmailHistory.deleteMany({ userEmail });
+        return res.status(200).json({
+          message: "Successfully updated password and deleted OTP",
+        });
+      } catch (error) {
         console.log(error);
-        return res.status(500).send({ message: "An error occurred" });
-    }
+        return res
+          .status(500)
+          .json({ message: "Error updating user information" });
+      }
+    });
+  });
+} catch (error) {
+  console.log(error);
+  return res.status(500).send({ message: "An error occurred" });
+}
 };
 
 const adminchangePassword = async (req, res) => {

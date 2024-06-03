@@ -12,7 +12,7 @@ const transporter = nodemailer.createTransport({
 });
 
 const sendActivationEmail = async (userMail, token) => {
-    const url = `${process.env.BASE_URL}/verify/?token=${token}`;
+    const url = `${process.env.CLIENT_BASE_URL}/verify/?token=${token}`;
 
     try {
         // Get the start and end of today

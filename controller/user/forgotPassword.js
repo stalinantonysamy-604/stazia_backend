@@ -1,6 +1,6 @@
 //import user model
 import userModel from "../../models/user/userModel.js";
-
+import jwt from "jsonwebtoken";
 // import mailSender
 
 import { sendMail } from "../../utilitis/mailSender.js";
@@ -36,16 +36,21 @@ const forgetPassword = async (req, res) => {
                                 });
 
             } else {
-                const otp = sendMail(userEmail, res);
                 
-                if (!otp) {
-                  return res
-                    .status(500)
-                    .json({
-                      message:
-                        "You have exceeded the maximum email limit for today.",
-                    });
-                }
+               const token = jwt.sign({ userEmail }, process.env.JWT_SECRET, {
+                 expiresIn: "10m",
+               });
+
+               const otp = await sendMail(userEmail, token);
+               console.log(otp, "otp");
+               if (!otp) {
+                 return res
+                   .status(500)
+                   .json({
+                     message:
+                       "You have exceeded the maximum email limit for today.",
+                   });
+               }
 
               await userModel.updateOne({ userEmail }, { userOtp: otp });
 
@@ -90,50 +95,52 @@ const verifyForgetPassword = async (req, res) => {
 //***********user verify otp ************//
 //***********user new password ************//
 const newPassword = async (req, res) => {
-  try {
-    const userEmail = forgetData.userEmail; // Assuming forgetData is defined elsewhere
-    console.log(forgetData);
-    const { password } = req.body;
+ try {
+   const { token } = req.body;
+   console.log(req.body.password);
+   const decoded = jwt.verify(token, process.env.JWT_SECRET);
+   const { userEmail } = decoded;
+   const { password } = req.body;
 
-    userModel.findOne({ userEmail }).then((user) => {
-      const saltRounds = 10; // You can adjust the number of salt rounds as needed
-      bcrypt.hash(password, saltRounds, async (err, hash) => {
-        if (err) {
-          return res.status(500).send({
-            message:
-              err.message || "Some error occurred while hashing the password",
-          });
-        }
+   userModel.findOne({ userEmail }).then((user) => {
+     const saltRounds = 10; // You can adjust the number of salt rounds as needed
+     bcrypt.hash(password, saltRounds, async (err, hash) => {
+       if (err) {
+         return res.status(500).send({
+           message:
+             err.message || "Some error occurred while hashing the password",
+         });
+       }
 
-        try {
-          const updatedUser = await userModel.findOneAndUpdate(
-            { userEmail },
-            { password: hash, $unset: { userOtp: "" } }, // Unset userOtp field
-            { returnOriginal: false } // Ensure to get the updated document
-          );
+       try {
+         const updatedUser = await userModel.findOneAndUpdate(
+           { userEmail },
+           { password: hash },
+           { returnOriginal: false } // Ensure to get the updated document
+         );
 
-          if (!updatedUser) {
-            return res.status(404).send({
-              message: `Cannot update user with ID: ${userEmail}. User not found.`,
-            });
-          }
+         if (!updatedUser) {
+           return res.status(404).send({
+             message: `Cannot update user with ID: ${userEmail}. User not found.`,
+           });
+         }
 
-          await EmailHistory.deleteMany({ userEmail });
-          return res.status(200).json({
-            message: "Successfully updated password and deleted OTP",
-          });
-        } catch (error) {
-          console.log(error);
-          return res
-            .status(500)
-            .json({ message: "Error updating user information" });
-        }
-      });
-    });
-  } catch (error) {
-    console.log(error);
-    return res.status(500).send({ message: "An error occurred" });
-  }
+         await EmailHistory.deleteMany({ userEmail });
+         return res.status(200).json({
+           message: "Successfully updated password and deleted OTP",
+         });
+       } catch (error) {
+         console.log(error);
+         return res
+           .status(500)
+           .json({ message: "Error updating user information" });
+       }
+     });
+   });
+ } catch (error) {
+   console.log(error);
+   return res.status(500).send({ message: "An error occurred" });
+ }
 };
 
 

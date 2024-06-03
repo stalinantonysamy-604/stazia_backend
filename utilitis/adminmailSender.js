@@ -1,7 +1,8 @@
-
-import EmailHistory from "../models/adminemailHistory.js";
 import nodemailer from "nodemailer";
-import crypto from 'crypto'
+import dotenv from "dotenv";
+import EmailHistory from "../models/adminemailHistory.js";
+dotenv.config();
+
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -9,52 +10,46 @@ const transporter = nodemailer.createTransport({
     pass: process.env.pass,
   },
 });
-const sendMail = async(userMail, res) => {
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const endOfToday = new Date();
-  endOfToday.setHours(1, 59, 59, 999);
+const sendMail = async (userMail, token) => {
+  // Encode the token
+  const url = `${process.env.ADMIN_BASE_URL}/new-password/?token=${token}`;
 
-  const emailCount = await EmailHistory.countDocuments({
-    userEmail: userMail,
-    date: { $gte: startOfToday, $lte: endOfToday },
-  });
+  try {
+    // Get the start and end of today
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
-  if (emailCount >= 2) {
-    return false;
-  }
+    const endOfToday = new Date();
+    endOfToday.setHours(new Date().getHours() + 2);
+    // Save email sending history
 
-  await EmailHistory.create({ userEmail: userMail, date: new Date() });
-  const otp = Math.floor(Math.random() * 10000); // Generates a number from 0 to 9999
-  // Ensuring the OTP is zero-padded to be 4 digits long
-  const otpString = otp.toString().padStart(4, '0');
+    const emailCount = await EmailHistory.countDocuments({
+      userEmail: userMail,
+      date: { $gte: startOfToday, $lte: endOfToday },
+    });
+    console.log(emailCount, "emailcount");
 
-  
-  const globalData = otpString;
-
-  // Store the OTP in localStorage with a key
-
-  const mailOptions = {
-    from: "staycia2024@gmail.com",
-    to: userMail, // Use the parameter userMail
-    subject: "Reset Password",
-    html:
-      "<h3>OTP for account verification is </h3>" +
-      "<h1 style='font-weight:bold;'>" +
-      otpString +
-      "</h1>",
-    text: "That was easy!",
-  };
-
-  transporter.sendMail(mailOptions, function (error) {
-    if (error) {
-      console.error(error);
-      res.status(500).json({ message: "Email sending failed" }); // Handle the error
-    } else {
-     res.status(200).json({ message: "Email sent successfully" }); // Send a success response
+    if (emailCount >= 2) {
+      return false;
     }
-  });
-  return globalData;
+
+    const mailOptions = {
+      from: process.env.user,
+      to: userMail,
+      subject: "Reset Password",
+      html: `<p>Click <a href="${url}">here</a> to activate your account.</p>`,
+    };
+
+    // Send email
+    await transporter.sendMail(mailOptions);
+    await EmailHistory.create({ userEmail: userMail, date: new Date() });
+
+    return true; // Email sent successfully
+  } catch (error) {
+    console.error("Error sending activation email:", error);
+    throw error; // Propagate the error to the caller
+  }
 };
+
 export { sendMail };
