@@ -83,6 +83,9 @@ const userGoogleLogin = async (req, res) => {
         const emailfind = await userModel.findOne({ userEmail: email });
 
         if (emailfind) {
+
+            if (emailfind && emailfind.account_type != "0") {
+                
             const existingUser = emailfind;
 
             const token = generateToken(existingUser?._id);
@@ -95,6 +98,10 @@ const userGoogleLogin = async (req, res) => {
 
               token,
             });
+            }
+            else {
+               return res.status(401).json({ message: "User is already exits" });
+            }
         } else {
 
             const addUser = await userModel.create({
