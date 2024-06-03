@@ -26,12 +26,23 @@ const forgetPassword = async (req, res) => {
         const userExists = await userModel.findOne({ userEmail });
        
         if (userExists) {
-            const otp = sendMail(userEmail, res);
-           
-       await userModel.updateOne({ userEmail }, { userOtp:otp }); 
- 
-            forgetData.userEmail = userEmail
-            return res.status(200).json({ messge: 'Otp sent successfully' })
+
+
+            if (userExists && userExists.account_type != "0") {
+                              return res
+                                .status(400)
+                                .json({
+                                  message: "User not exits with this email",
+                                });
+
+            } else {
+              const otp = sendMail(userEmail, res);
+
+              await userModel.updateOne({ userEmail }, { userOtp: otp });
+
+              forgetData.userEmail = userEmail;
+              return res.status(200).json({ message: "Otp sent successfully" });
+            }
         } else {
             return res.status(400).json({ message: "Email is not correct Please check your Email " });
         }

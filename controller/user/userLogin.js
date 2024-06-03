@@ -2,6 +2,7 @@
 import userModel from "../../models/user/userModel.js";
 
 import jwt from 'jsonwebtoken'
+import bcrypt from 'bcryptjs';
 import sanitize from 'mongo-sanitize';
 // import token genarator
 import generateToken from "../../utilitis/genrateToken.js";
@@ -37,19 +38,20 @@ const userLogin = async (req, res) => {
         }
 
 
-        if (user && (await user.matchPassword(password))) {
-            const token = generateToken(user._id);
+        let ispassword = await bcrypt.compare(password,user.password);
+        if (ispassword) {
+          const token = generateToken(user._id);
 
-            return res.json({
-                _id: user._id,
-                name: user.userName,
-                phone: user.userPhone,
-                email: user.userEmail,
-                isBlocked: user.isBlocked,
-                token,
-            });
+          return res.json({
+            _id: user._id,
+            name: user.userName,
+            //phone: user.userPhone,
+            email: user.userEmail,
+            isBlocked: user.isBlocked,
+            token,
+          });
         } else {
-            return res.status(401).json({ message: "Invalid  password" });
+          return res.status(401).json({ message: "Invalid  password" });
         }
     } catch (error) {
         return res.status(500).json({ message: "Internal Server Error" });
@@ -86,20 +88,21 @@ const userGoogleLogin = async (req, res) => {
             const token = generateToken(existingUser?._id);
 
             return res.status(200).json({
-                _id: existingUser?._id,
-                name: existingUser?.name,
-                email: existingUser?.email,
-                phone: existingUser?.phone,
+              _id: existingUser?._id,
+              name: existingUser?.name,
+              email: existingUser?.email,
+              phone: existingUser?.phone,
 
-                token,
+              token,
             });
         } else {
 
             const addUser = await userModel.create({
-                userName: sanitize(name),
-                userEmail: sanitize(email),
-                jti: sanitize(jti),
-
+              name: sanitize(name),
+              userEmail: sanitize(email),
+              jti: sanitize(jti),
+              roleId: sanitize("664b117314fe144c076865a0"),
+              account_type:"1"
             });
 
 

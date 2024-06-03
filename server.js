@@ -59,10 +59,7 @@ app.use(mongoSanitize());
 app.use(helmet());
 
 
-app.use("/", function (req, res) {
-  res.status = 200;
-  res.json({ status: "Welcome Staycia" });
-});
+
 
 /*user route*/
 app.use("/api/auth", userRouter);
@@ -110,7 +107,10 @@ app.use("/api/subadmin",subAdminRouter)
 app.use("/api/menu",menuRouter)
 
 
-
+app.use("/", function (req, res) {
+  res.status = 200;
+  res.json({ status: "Welcome Staycia" });
+});
 //app.use('/api/team', teamRouter)
 app.listen(PORT, () => {
     console.log(`PORT is ${PORT}` || 9080);

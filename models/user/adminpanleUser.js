@@ -1,0 +1,72 @@
+import bcrypt from "bcryptjs";
+import { Schema, model } from "mongoose";
+
+
+
+const userSchema = new Schema(
+  {
+    name: {
+      type: String,
+     // required: true,
+    },
+    userEmail: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+
+    jti: {
+      type: String,
+    },
+
+    password: {
+      type: String,
+
+      min: 8
+    },
+    userOtp: {
+      type: Number
+    },
+    roleId: {
+      type: Schema.Types.ObjectId,
+  
+      ref:'roles',
+      required: true
+
+    },
+
+    isBlocked: {
+      type: Boolean,
+      required: true,
+      default: false
+    },
+
+
+
+
+    createdAt: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    }
+
+  },
+  { timestamps: true }
+);
+
+userSchema.methods.matchPassword = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
+};
+
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) {
+    return next();
+  }
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+  next();
+});
+
+// Define the model using the model function and export it
+const userModel = model("adminpanleuser", userSchema);
+export default userModel;

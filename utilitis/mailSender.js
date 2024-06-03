@@ -21,7 +21,7 @@ const sendMail = (userMail, res) => {
   const mailOptions = {
     from: "staycia2024@gmail.com",
     to: userMail, // Use the parameter userMail
-    subject: "Sending Email using Node.js",
+    subject: "Reset Password",
     html:
       "<h3>OTP for account verification is </h3>" +
       "<h1 style='font-weight:bold;'>" +

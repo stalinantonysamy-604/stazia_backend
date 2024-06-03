@@ -98,7 +98,7 @@ const amenitiesById = async (req, res) => {
             return res.status(200).json({ data: amenitiesData })
 
         } else {
-            return res.status(402).json({ messge: 'No data ' })
+            return res.status(402).json({ message: 'No data ' })
 
         }
 

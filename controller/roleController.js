@@ -52,7 +52,7 @@ const findRole = async (req, res) => {
             return res.status(200).json({ data:roleData })
 
         } else {
-            return res.status(402).json({ messge: 'No data ' })
+            return res.status(402).json({ message: "No data " });
         }
 
     } catch (error) {
@@ -76,7 +76,7 @@ const getRoleById = async (req, res) => {
             return res.status(200).json({ roleData })
 
         } else {
-            return res.status(402).json({ messge: 'No data ' })
+            return res.status(402).json({ message: "No data " });
 
         }
 

@@ -15,7 +15,7 @@ userRouer.post("/register", userRgiser);
 
 /* user verify register */
 
-userRouer.get("/activate/:token", userVerify);
+userRouer.get("/verify", userVerify);
 /* user verify register */
 
 

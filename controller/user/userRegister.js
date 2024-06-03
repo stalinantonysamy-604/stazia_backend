@@ -27,6 +27,12 @@ const userRgiser = async (req, res) => {
         if (!name || !userEmail || !password || !confirmPassword) {
           return res.status(401).json({ message: "Please fill all fields" });
         }
+         const existingUser = await userModel.findOne({ userEmail });
+         if (existingUser) {
+           return res
+             .status(400)
+             .json({ message: "User already activated or exists." });
+         }
 
 
        
@@ -55,7 +61,7 @@ const userRgiser = async (req, res) => {
         const token = jwt.sign(
           { name, userEmail, password },
           process.env.JWT_SECRET,
-          { expiresIn: "10m" }
+          { expiresIn: "1d" }
         );
         const emailSent = await sendActivationEmail(userEmail, token);
         if (!emailSent) {
@@ -84,7 +90,7 @@ const userRgiser = async (req, res) => {
 
 const userVerify = async (req, res) => {
     try {
-        const { token } = req.params;
+        const { token } = req.query;
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const { name, userEmail, password } = decoded;
@@ -99,8 +105,8 @@ const userVerify = async (req, res) => {
         const userData = new userModel({
           name: sanitize(name),
           userEmail: sanitize(userEmail),
-          password: await bcrypt.hash(password, 10),
-          roleId: sanitize("664b117314fe144c076865a0"),
+            password: await bcrypt.hash(password, 10),
+            roleId: sanitize("664b117314fe144c076865a0"),
         });
         await userData.save()
         await EmailHistory.deleteMany({ userEmail });
@@ -117,9 +123,9 @@ const userVerify = async (req, res) => {
         });
 
 
-    } catch (error) {
-        console.log(error);
-        res.status(400).json({ message: 'Invalid or expired token.' });
+    } catch (e) {
+        console.log(e);
+        res.status(400).json({ message: e.message });
 
     }
 }
