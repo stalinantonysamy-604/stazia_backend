@@ -22,11 +22,10 @@ const userRgiser = async (req, res) => {
     try {
 
         // Check if any required field is missing
-        const { userName, userEmail, password, confirmPassword } = req.body
+        const { name, userEmail, password, confirmPassword } = req.body;
 
-        if (!userName || !userEmail || !password || !confirmPassword) {
-            return res.status(401).json({ message: 'Please fill all fields' });
-
+        if (!name || !userEmail || !password || !confirmPassword) {
+          return res.status(401).json({ message: "Please fill all fields" });
         }
 
 
@@ -53,7 +52,11 @@ const userRgiser = async (req, res) => {
 
 
 
-        const token = jwt.sign({ userName, userEmail, password }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        const token = jwt.sign(
+          { name, userEmail, password },
+          process.env.JWT_SECRET,
+          { expiresIn: "10m" }
+        );
         const emailSent = await sendActivationEmail(userEmail, token);
         if (!emailSent) {
             return res.status(500).json({ message: 'You have exceeded the maximum email limit for today.' });
@@ -84,7 +87,7 @@ const userVerify = async (req, res) => {
         const { token } = req.params;
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const { userName, userEmail, password } = decoded;
+        const { name, userEmail, password } = decoded;
 
 
         const existingUser = await userModel.findOne({ userEmail });
@@ -94,11 +97,10 @@ const userVerify = async (req, res) => {
         }
 
         const userData = new userModel({
-            userName: sanitize(userName),
-            userEmail: sanitize(userEmail),
-            password: await bcrypt.hash(password, 10),
-            roleId:sanitize('664b117314fe144c076865a0')
-
+          name: sanitize(name),
+          userEmail: sanitize(userEmail),
+          password: await bcrypt.hash(password, 10),
+          roleId: sanitize("664b117314fe144c076865a0"),
         });
         await userData.save()
         await EmailHistory.deleteMany({ userEmail });
