@@ -2,7 +2,12 @@ import express from 'express'
 //import userRegister controller
 import { userRgiser, userVerify } from '../../controller/user/userRegister.js'
 import { userGoogleLogin, userLogin, facebookLogin } from '../../controller/user/userLogin.js';
-import { forgetPassword, newPassword, verifyForgetPassword } from '../../controller/user/forgotPassword.js';
+import {
+  forgetPassword,
+  newPassword,
+  verifyForgetPassword,
+  changePassword,
+} from "../../controller/user/forgotPassword.js";
 import { userProfile } from '../../controller/user/userProfile.js';
 import { protect } from '../../middleware/protect.js';
 
@@ -49,6 +54,9 @@ userRouer.post('/verify_otp', verifyForgetPassword)
 
 /* user new password*/
 userRouer.put('/newpassword', newPassword)
+userRouer.put("/changePassword/:id", changePassword);
+
+
 
 /* user new password*/
 

@@ -1,4 +1,5 @@
 
+import EmailHistory from "../models/emailHistory.js";
 import nodemailer from "nodemailer";
 import crypto from 'crypto'
 const transporter = nodemailer.createTransport({
@@ -8,7 +9,23 @@ const transporter = nodemailer.createTransport({
     pass: process.env.pass,
   },
 });
-const sendMail = (userMail, res) => {
+const sendMail = async(userMail, res) => {
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const endOfToday = new Date();
+  endOfToday.setHours(1, 59, 59, 999);
+
+  const emailCount = await EmailHistory.countDocuments({
+    userEmail: userMail,
+    date: { $gte: startOfToday, $lte: endOfToday },
+  });
+
+  if (emailCount >= 2) {
+    return false;
+  }
+
+  await EmailHistory.create({ userEmail: userMail, date: new Date() });
   const otp = Math.floor(Math.random() * 10000); // Generates a number from 0 to 9999
   // Ensuring the OTP is zero-padded to be 4 digits long
   const otpString = otp.toString().padStart(4, '0');

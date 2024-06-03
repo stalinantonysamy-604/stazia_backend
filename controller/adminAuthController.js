@@ -106,10 +106,14 @@ const adminforgetPassword = async (req, res) => {
         });
       } else {
         const otp = sendMail(userEmail, res);
-
+   if (!otp) {
+     return res.status(500).json({
+       message: "You have exceeded the maximum email limit for today.",
+     });
+   }
         await userModel.updateOne({ userEmail }, { userOtp: otp });
 
-        forgetData.userEmail = userEmail;
+        // forgetData.userEmail = userEmail;
         return res.status(200).json({ message: "Otp sent successfully" });
       }
     } else {
@@ -153,53 +157,90 @@ const adminverifyForgetPassword = async (req, res) => {
 //***********user verify otp ************//
 //***********user new password ************//
 const adminnewPassword = async (req, res) => {
-  try {
-    console.log("ll");
-    const userEmail = forgetData.userEmail;
-    console.log(forgetData);
-    const { password } = req.body;
-    userModel.findOne({ userEmail }).then((user) => {
-      const saltRounds = 10; // You can adjust the number of salt rounds as needed
-      bcrypt.hash(password, saltRounds, (err, hash) => {
-        if (err) {
-          res.status(500).send({
-            message:
-              err.message || "Some error occurred while hashing the password",
-          });
-        } else {
-          userModel
-            .findOneAndUpdate(
-              { userEmail },
-              { password: hash, $unset: { userOtp: "" } }, // Unset userOtp field
-              { returnOriginal: false } // Ensure to get the updated document
-            )
-            .then((updatedUser) => {
-              if (!updatedUser) {
-                res.status(404).send({
-                  message: `Cannot update user with ID: ${userEmail}. User not found.`,
-                });
-              } else {
-                res.status(200).json({
-                  message: "Successfully updated password and deleted OTP",
-                });
-              }
-            })
-            .catch((err) => {
-              console.log(err);
-              res
-                .status(500)
-                .json({ message: "Error updating user information" });
+    try {
+        const userEmail = forgetData.userEmail; // Assuming forgetData is defined elsewhere
+        console.log(forgetData);
+        const { password } = req.body;
+        
+        userModel.findOne({ userEmail }).then((user) => {
+            const saltRounds = 10; // You can adjust the number of salt rounds as needed
+            bcrypt.hash(password, saltRounds, async (err, hash) => {
+                if (err) {
+                    return res.status(500).send({
+                        message: err.message || "Some error occurred while hashing the password",
+                    });
+                }
+                
+                try {
+                    const updatedUser = await userModel.findOneAndUpdate(
+                        { userEmail },
+                        { password: hash, $unset: { userOtp: "" } }, // Unset userOtp field
+                        { returnOriginal: false } // Ensure to get the updated document
+                    );
+
+                    if (!updatedUser) {
+                        return res.status(404).send({
+                            message: `Cannot update user with ID: ${userEmail}. User not found.`,
+                        });
+                    }
+
+                    await EmailHistory.deleteMany({ userEmail });
+                    return res.status(200).json({
+                        message: "Successfully updated password and deleted OTP",
+                    });
+                } catch (error) {
+                    console.log(error);
+                    return res.status(500).json({ message: "Error updating user information" });
+                }
             });
-        }
-      });
-    });
+        });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).send({ message: "An error occurred" });
+    }
+};
+
+const adminchangePassword = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword || !newPassword) {
+      return res
+        .status(400)
+        .json({ message: "Old password and new password are required" });
+    }
+
+    const user = await userModel.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid old password" });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    user.password = hashedPassword;
+    await user.save();
+
+    return res.status(200).json({ message: "Password changed successfully" });
   } catch (error) {
     console.log(error);
-    // Handle other errors if needed
-    res.status(500).send({ message: "An error occurred" });
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
 
 //export    
-export { adminLogin, adminRegister,adminforgetPassword,adminverifyForgetPassword,adminnewPassword };
+export {
+  adminLogin,
+  adminRegister,
+  adminforgetPassword,
+  adminverifyForgetPassword,
+  adminnewPassword,
+  adminchangePassword,
+};
