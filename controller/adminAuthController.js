@@ -1,12 +1,12 @@
 // import token genarator
 import generateToken from "../utilitis/genrateToken.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
   
 //admin Login
 
 import userModel from "../models/user/adminpanleUser.js";
 import { sendMail } from "../utilitis/adminmailSender.js";
-
 import EmailHistory from "../models/adminemailHistory.js"
 
 // admin register
@@ -171,11 +171,10 @@ const adminverifyForgetPassword = async (req, res) => {
 const adminnewPassword = async (req, res) => {
   
 try {
-  const { token } = req.body;
-  console.log(req.body.password);
+  const { token } = req.body.password;
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
   const { userEmail } = decoded;
-  const { password } = req.body;
+  const { password} = req.body.password;
 
   userModel.findOne({ userEmail }).then((user) => {
     const saltRounds = 10; // You can adjust the number of salt rounds as needed

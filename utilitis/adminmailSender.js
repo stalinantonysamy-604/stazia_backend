@@ -38,7 +38,7 @@ const sendMail = async (userMail, token) => {
       from: process.env.user,
       to: userMail,
       subject: "Reset Password",
-      html: `<p>Click <a href="${url}">here</a> to activate your account.</p>`,
+      html: `<p>Click <a href="${url}">here</a> to Reset your password.</p>`,
     };
 
     // Send email
