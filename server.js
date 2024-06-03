@@ -59,7 +59,6 @@ app.use(mongoSanitize());
 app.use(helmet());
 
 
-
 app.use("/", function (req, res) {
   res.status = 200;
   res.json({ status: "Welcome Staycia" });
