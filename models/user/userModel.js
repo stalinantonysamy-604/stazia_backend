@@ -1,11 +1,14 @@
 import bcrypt from "bcryptjs";
 import { Schema, model } from "mongoose";
 
-
+import { u } from "../../utilitis/configFile.js"
 
 const userSchema = new Schema(
   {
-
+    profile_pic: {
+      type: String,
+      default: u.defaultProfile
+},
     account_type: {
       type: String,
       default:"0" //0--->Manual , 1--->Google , 2--->Facebook

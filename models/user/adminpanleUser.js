@@ -1,13 +1,18 @@
 import bcrypt from "bcryptjs";
 import { Schema, model } from "mongoose";
+import { u } from "../../utilitis/configFile.js";
 
 
 
 const userSchema = new Schema(
   {
+    profile_pic: {
+      type: String,
+      default: u.defaultProfile,
+    },
     name: {
       type: String,
-     // required: true,
+      // required: true,
     },
     userEmail: {
       type: String,
@@ -22,34 +27,29 @@ const userSchema = new Schema(
     password: {
       type: String,
 
-      min: 8
+      min: 8,
     },
     userOtp: {
-      type: Number
+      type: Number,
     },
     roleId: {
       type: Schema.Types.ObjectId,
-  
-      ref:'roles',
-      required: true
 
+      ref: "roles",
+      required: true,
     },
 
     isBlocked: {
       type: Boolean,
       required: true,
-      default: false
+      default: false,
     },
-
-
-
 
     createdAt: {
       type: Date,
       required: true,
       default: Date.now,
-    }
-
+    },
   },
   { timestamps: true }
 );
