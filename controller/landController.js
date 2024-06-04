@@ -112,49 +112,74 @@ const addLand = async (req, res) => {
 //find all land 
 
 const findAllLand = async (req, res) => {
-    try {
-        const { search } = req.query;
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 10;
-        const skip = (page - 1) * limit;
-        const total = await landModels.find().countDocuments()
-        let query = {};
-        if (search) {
-            query = { propertyTitle: new RegExp(search, "i") };
-            const landModelsData = await landModels.find(query).populate('userId').populate('type').populate('category').populate('amenities')
-                .skip(skip)
-                .limit(limit)
-                .exec();
-            if (landModelsData.length == 0) {
+  console.log(req.query);
+  console.log("working ma");
 
+  let { limit, search, page } = req.query;
+  limit = parseInt(limit, 10) || 10; // Default to 10 items per page if not specified
+  page = parseInt(page, 10) || 1; // Default to page 1 if not specified
 
-                return res.status(404).json({ message: 'No data found', success: false });
+  console.log(limit, search, page);
 
-            } else {
+  try {
+    let getdata;
+    let getlength;
 
-                console.log(landModelsData);
-                return res.status(200).json({ data: landModelsData, success: true, total });
-            }
-        }
-        const landModelsData = await landModels.find(query).populate('userId').populate('type').populate('category').populate('amenities')
-            .skip(skip)
-            .limit(limit)
-            .exec();
-
-
-
-        if (landModelsData.length > 0) {
-            return res.status(200).json({ data: landModelsData, total, success: true });
-        } else {
-            return res.status(404).json({ message: 'No data found', success: false });
-        }
-    } catch (error) {
-        console.log(error);
-
-        return res.status(500).json({ message: 'Internal server error' })
-
+    if (!search) {
+      getlength = await landModels.countDocuments();
+      getdata = await landModels
+        .find()
+        .skip(page > 0 ? (page - 1) * limit : 0)
+        .limit(limit)
+        .exec();
+    } else {
+      const searchCriteria = {
+        $or: [
+          { propertyTitle: { $regex: search, $options: "i" } },
+          { area: { $regex: search, $options: "i" } },
+          { address: { $regex: search, $options: "i" } },
+        ],
+      };
+      getlength = await landModels.find(searchCriteria).countDocuments();
+      getdata = await landModels
+        .find(searchCriteria)
+        .skip(page > 0 ? (page - 1) * limit : 0)
+        .limit(limit)
+        .exec();
     }
-}
+
+    console.log(getdata.length);
+
+    return res
+      .status(200)
+      .json({ status: "success", data: getdata, length: getlength });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const findOneLandDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log(req.params);
+    const landData = await landModels
+      .findById(id)
+      .populate({ path: "userId", select: "userEmail name" })
+      .populate("type")
+      .populate("category")
+      .populate("amenities");
+
+    if (landData) {
+      return res.status(200).json({ data: landData });
+    } else {
+      return res.status(401).json({ message: "No lands are available" });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
 
 // fibd land by id 
 
@@ -321,6 +346,109 @@ const addreview = async (req, res, next) => {
 }
 
 
+//edit land
+
+const editLand = async (req, res) => {
+    try {
+
+        const { id } = req.params; // Accessing id from the URL parameters
+
+        const {
+            name,
+            title,
+            description,
+            types,
+            price,
+            area,
+            rooms,
+            address,
+            countyState,
+            city,
+            neighbourhood,
+            zipCode,
+            propertyId,
+            propertyASize,
+            sizePrefix,
+            landArea,
+            bedrooms,
+            bathrooms,
+            garages,
+            garagaeSize,
+            yearBuild,
+            videoUrl,
+            amenities,
+            propertyImage,
+            attachments,
+            planDescription,
+            planBedrooms,
+            planBathrooms,
+            planPrice,
+            planPostfix,
+            planSize,
+            planImage,
+            commission,
+            categoryies,
+            virtualTour,
+            areaSizePostfix
+        } = req.body;
+
+
+        const updatedLandData = {
+          userId: name,
+          propertyTitle: title,
+          description,
+          type: types,
+          category: categoryies,
+          price,
+          commission,
+          area,
+          rooms,
+          address,
+          state: countyState,
+          city,
+          neighbourhood,
+          zip: zipCode,
+          country: "Dubai",
+          propertyId,
+          areaSize: propertyASize,
+          sizePrefix,
+          landArea,
+          bedrooms,
+          bathrooms,
+          garage: garages,
+          garagaeSize,
+          yearBuilt: yearBuild,
+          videoUrl,
+          amenities,
+          propertyImage,
+          attachments,
+          planDescription,
+          planBedrooms,
+          planBathrooms,
+          planPrice,
+          pricePostfix: planPostfix,
+          planSize,
+          planImage,
+          commission,
+          virtualTour,
+          areaSizePostfix,
+        };
+
+        // Assuming you have a function to find and update the land data by _id
+        const updatedLand = await landModels.findOneAndUpdate({ _id: id }, updatedLandData, { new: true });
+
+        if (updatedLand) {
+            return res.status(200).json({ message: 'Land data updated successfully', data: updatedLand });
+        } else {
+            return res.status(404).json({ message: 'Land data not found' });
+        }
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+}
+
+
 
 const uiFindLand = async (req, res) => {
   console.log(req.query);
@@ -452,4 +580,12 @@ const uiFindLand = async (req, res) => {
   }
 };
 
-export { addLand, findAllLand, findAllLandByUserId, addreview, uiFindLand };
+export {
+  addLand,
+  findAllLand,
+  findAllLandByUserId,
+  addreview,
+  uiFindLand,
+  editLand,
+  findOneLandDetails,
+};

@@ -44,7 +44,7 @@ const userLogin = async (req, res) => {
 
           return res.json({
             _id: user._id,
-            name: user.userName,
+            name: user.name,
             //phone: user.userPhone,
             email: user.userEmail,
             isBlocked: user.isBlocked,
@@ -94,7 +94,7 @@ const userGoogleLogin = async (req, res) => {
               _id: existingUser?._id,
               name: existingUser?.name,
               email: existingUser?.email,
-              phone: existingUser?.phone,
+             // phone: existingUser?.phone,
 
               token,
             });

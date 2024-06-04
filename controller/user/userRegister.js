@@ -23,6 +23,7 @@ const userRgiser = async (req, res) => {
 
         // Check if any required field is missing
         const { name, userEmail, password, confirmPassword } = req.body;
+        console.log(req.body,'kk');
 
         if (!name || !userEmail || !password || !confirmPassword) {
           return res.status(401).json({ message: "Please fill all fields" });
