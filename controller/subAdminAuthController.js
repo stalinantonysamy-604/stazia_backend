@@ -1,4 +1,4 @@
-import userModel from "../models/user/userModel.js";
+import userModel from "../models/user/adminpanleUser.js";
 import sanitize from "mongo-sanitize";
 
 //import { sendActivationEmail } from "../utilitis/sendActivationEmail.js";
