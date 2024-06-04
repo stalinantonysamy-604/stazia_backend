@@ -101,7 +101,7 @@ userRouer.post('/verify_otp', verifyForgetPassword)
 
 /* user new password*/
 userRouer.put('/newpassword', newPassword)
-userRouer.put("/changePassword/:id", changePassword);
+userRouer.put("/change_password/:id", changePassword);
 
 
 
