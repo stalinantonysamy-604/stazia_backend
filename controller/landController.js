@@ -6,87 +6,85 @@ const objectId = mongoose.Types.ObjectId
 const addLand = async (req, res) => {
     console.log(req.body, "llll");
     try {
-        const { userName,
-            title,
-            description,
-            types,
-            price,
-            area,
-            rooms,
-            address,
-            countyState,
-            city,
-            neighbourhood,
-            zipCode,
+        const {
+          name,
+          title,
+          description,
+          types,
+          price,
+          area,
+          rooms,
+          address,
+          countyState,
+          city,
+          neighbourhood,
+          zipCode,
 
-            propertyId,
-            propertyASize,
-            sizePrefix,
-            landArea,
-            bedrooms,
-            bathrooms,
-            garages,
-            garagaeSize,
-            yearBuild,
-            videoUrl,
-            amenities,
-            propertyImage,
-            attachments,
-            planDescription,
-            planBedrooms,
-            planBathrooms,
-            planPrice,
-            planPostfix,
-            planSize,
-            planImage,
+          propertyId,
+          propertyASize,
+          sizePrefix,
+          landArea,
+          bedrooms,
+          bathrooms,
+          garages,
+          garagaeSize,
+          yearBuild,
+          videoUrl,
+          amenities,
+          propertyImage,
+          attachments,
+          planDescription,
+          planBedrooms,
+          planBathrooms,
+          planPrice,
+          planPostfix,
+          planSize,
+          planImage,
 
-            commission,
-            categoryies
-
-
-        } = req.body
+          commission,
+          categoryies,
+        } = req.body;
 
 
 
         const landData = await landModels.create({
-            userId: userName,
-            propertyTitle: title,
-            description,
-            type: types,
-            category: categoryies,
-            price,
-            commission,
-            area,
-            rooms,
-            address,
-            state: countyState,
-            city,
-            neighbourhood,
-            zip: zipCode,
-            country:'Dubai',
-            propertyId,
-            areaSize: propertyASize,
-            sizePrefix,
-            landArea,
-            bedrooms,
-            bathrooms,
-            garage: garages,
-            garagaeSize,
-            yearBuilt: yearBuild,
-            videoUrl,
-            amenities,
-            propertyImage,
-            attachments,
-            planDescription,
-            planBedrooms,
-            planBathrooms,
-            planPrice,
-            pricePostfix: planPostfix,
-            planSize,
-            planImage,
-            commission
-
-        })
+          userId: name,
+          propertyTitle: title,
+          description,
+          type: types,
+          category: categoryies,
+          price,
+          commission,
+          area,
+          rooms,
+          address,
+          state: countyState,
+          city,
+          neighbourhood,
+          zip: zipCode,
+          country: "Dubai",
+          propertyId,
+          areaSize: propertyASize,
+          sizePrefix,
+          landArea,
+          bedrooms,
+          bathrooms,
+          garage: garages,
+          garagaeSize,
+          yearBuilt: yearBuild,
+          videoUrl,
+          amenities,
+          propertyImage,
+          attachments,
+          planDescription,
+          planBedrooms,
+          planBathrooms,
+          planPrice,
+          pricePostfix: planPostfix,
+          planSize,
+          planImage,
+          commission,
+        });
 
         if (landData) {
 
@@ -322,4 +320,136 @@ const addreview = async (req, res, next) => {
     }
 }
 
-export { addLand, findAllLand, findAllLandByUserId, addreview };
+
+
+const uiFindLand = async (req, res) => {
+  console.log(req.query);
+
+  const {
+    startDate,
+    endDate,
+    location,
+    propertyType,
+    startPrice,
+    endPrice,
+    bedroom,
+    bathroom,
+    amenities,
+    oldnew,
+    startIndex,
+    endIndex,
+  } = req.query;
+
+  console.log(startDate);
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  console.log(typeof endIndex);
+  console.log(typeof startIndex);
+
+  const skip = parseInt(endIndex);
+  const limit = parseInt(startIndex);
+
+  console.log(oldnew, "working");
+
+  const sorting = oldnew == "old" ? -1 : 1;
+
+  try {
+    if (
+      (bedroom == "" &&
+        bathroom == "" &&
+        startDate == "" &&
+        endDate == "" &&
+        location == "" &&
+        propertyType == "" &&
+        startPrice == 0) ||
+      ("" && endPrice == 20000) ||
+      ("" && amenities == "" && oldnew == "")
+    ) {
+      const getlength = await landModels.find().countDocuments();
+
+      const getdata = await landModels
+        .find()
+        .populate("type")
+        .populate("userId")
+        .populate("category")
+        .populate("amenities")
+        .sort({ createdAt: sorting })
+        .skip(skip > 0 ? (skip - 1) * limit : 0)
+        .limit(limit)
+        .exec();
+      return res
+        .status(200)
+        .json({ status: "success", data: getdata, length: getlength });
+    }
+
+    console.log(
+      " luckycharm----------------------------------------------------------------------------------------------------------"
+    );
+
+    const query = {};
+    if (propertyType) {
+      query["type.property_type"] = { $in: propertyType.split(",") };
+    }
+    if (location) query.country = { $in: location.split(",") };
+    if (startPrice && endPrice)
+      query.price = { $gte: Number(startPrice), $lte: Number(endPrice) };
+    if (bedroom) query.bedrooms = { $eq: Number(bedroom) };
+    if (bathroom) query.bathrooms = { $eq: Number(bathroom) };
+    if (amenities) {
+      query[amenities.amenities] = { $all: amenities.split(",") };
+    }
+
+    let sortCriteria = {};
+
+    // Handle sorting based on 'oldnew' parameter
+    if (oldnew === "old") {
+      sortCriteria.createdAt = 1; // ascending order
+    } else if (oldnew === "recent") {
+      sortCriteria.createdAt = -1; // descending order
+    } else {
+      // Default sorting behavior (if 'oldnew' is neither "old" nor "recent")
+
+      sortCriteria.createdAt = 1; // Ascending order by default
+    }
+
+    if (startDate && endDate) {
+      query.bookingDates = {
+        $not: {
+          $elemMatch: {
+            $or: [
+              { startDate: { $lt: end, $gte: start } },
+              { endDate: { $lte: end, $gt: start } },
+            ],
+          },
+        },
+      };
+    }
+
+    const getdata = await landModels
+      .find(query)
+      .populate({
+        path: "type",
+        select: "property_type",
+      })
+      .populate("userId")
+      .populate("category")
+      .populate({
+        path: "amenities",
+        select: "amenities",
+      })
+      .sort({ createdAt: sorting })
+      .skip(skip > 0 ? (skip - 1) * limit : 0)
+      .limit(limit)
+      .exec();
+
+    const getlength = getdata.length;
+    res
+      .status(200)
+      .json({ status: "success", data: getdata, length: getlength });
+  } catch {
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export { addLand, findAllLand, findAllLandByUserId, addreview, uiFindLand };

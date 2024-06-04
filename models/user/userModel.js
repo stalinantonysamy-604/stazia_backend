@@ -5,18 +5,24 @@ import { u } from "../../utilitis/configFile.js"
 
 const userSchema = new Schema(
   {
+    sellerStaus: {
+      type: String,
+      enum: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      // 0->initial user , 1->send 2->pending request ,3--> accpet ,4-->reject
+      default: "0",
+    },
     profile_pic: {
       type: String,
-      default: u.defaultProfile
-},
+      default: u.defaultProfile,
+    },
     account_type: {
       type: String,
-      default:"0" //0--->Manual , 1--->Google , 2--->Facebook
+      default: "0", //0--->Manual , 1--->Google , 2--->Facebook
     },
-    
+
     name: {
       type: String,
-     // required: true,
+      // required: true,
     },
     userEmail: {
       type: String,
@@ -31,34 +37,29 @@ const userSchema = new Schema(
     password: {
       type: String,
 
-      min: 8
+      min: 8,
     },
     userOtp: {
-      type: Number
+      type: Number,
     },
     roleId: {
       type: Schema.Types.ObjectId,
-  
-      ref:'roles',
-      required: true
 
+      ref: "roles",
+      required: true,
     },
 
     isBlocked: {
       type: Boolean,
       required: true,
-      default: false
+      default: false,
     },
-
-
-
 
     createdAt: {
       type: Date,
       required: true,
       default: Date.now,
-    }
-
+    },
   },
   { timestamps: true }
 );

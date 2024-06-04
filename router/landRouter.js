@@ -5,6 +5,7 @@ import {
   addreview,
   findAllLand,
   findAllLandByUserId,
+  uiFindLand,
 } from "../controller/landController.js";
 
 //add land router
@@ -24,4 +25,6 @@ landRouter.put("/addReview/:id", addreview);
 
 //find land by id
 
+//property find in client side
+landRouter.get("/uifindland", uiFindLand);
 export default landRouter;

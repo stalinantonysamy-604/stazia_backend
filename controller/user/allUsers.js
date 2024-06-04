@@ -32,7 +32,23 @@ const allSubAdmin=async(req,res)=>{
         res.status(500).json({message:error.message})
         
     }
-}       
+}   
+const allSellers = async (req, res) => {
+  try {
+    const sellerData = await userModel.find({
+      roleId: "664b117314fe144c076865a0",
+      sellerStaus: "3",
+    });
+    if (sellerData) {
+      return res.status(200).json({ data: sellerData });
+    } else {
+      return res.status(400).json({ message: "No data" });
+    }
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: error.message });
+  }
+};    
 
 
-export {allUsers,allSubAdmin}
+export {allUsers,allSubAdmin,allSellers}

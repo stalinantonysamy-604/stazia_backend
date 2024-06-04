@@ -35,7 +35,9 @@ import adminAuth from './router/adminAuth.js';
 
 import subAdminRouter from './router/subAdminAuth.js';
 import menuRouter from "./router/menuRouter.js"
+import contactRouter from "./router/contactRouter.js";
 
+import { sellerRouter } from "./router/sellerRequstRouter.js";
 
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
@@ -79,6 +81,8 @@ app.use("/api/amenities", amenitiesRouter);
 /*amenities route*/
 
 
+//seller request route
+app.use("/api/request", sellerRouter)
 app.use('/api/about', aboutRouter)
 
 app.use('/api/whystaycia',whyStayciaRouter)
@@ -105,6 +109,9 @@ app.use("/api/subadmin",subAdminRouter)
 //subadmin auth route
     
 app.use("/api/menu",menuRouter)
+
+
+app.use("/api/contact", contactRouter);
 
 
 app.use("/", function (req, res) {
