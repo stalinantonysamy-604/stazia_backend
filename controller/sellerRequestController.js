@@ -134,7 +134,8 @@ export const getSellerAllRequestList = async (req, res, next) => {
 
         if(exists.length>0) {
             res.status(200).json({
-                message:"success"
+                message:"success",
+                data:exists
             })
         }
 
