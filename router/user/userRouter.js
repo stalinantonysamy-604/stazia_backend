@@ -8,7 +8,7 @@ import {
   verifyForgetPassword,
   changePassword,
 } from "../../controller/user/forgotPassword.js";
-import { userProfile } from '../../controller/user/userProfile.js';
+import { userProfile, userProfileUpdate } from '../../controller/user/userProfile.js';
 import { protect } from '../../middleware/protect.js';
 
 const userRouer = express.Router();
@@ -111,6 +111,7 @@ userRouer.put("/change_password/:id", changePassword);
 /* user Profile*/
 
 userRouer.get('/user_profile/:id', userProfile)
+userRouer.put("/user_profile_update/:id", userProfileUpdate);
 
 
 /* user Profile*/

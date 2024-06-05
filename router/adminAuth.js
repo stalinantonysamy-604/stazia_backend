@@ -4,7 +4,8 @@ import {
   adminforgetPassword,
   adminverifyForgetPassword,
   adminnewPassword,adminchangePassword,
-  userProfile
+  userProfile,
+  userProfileUpdate
 } from "../controller/adminAuthController.js";
 
 import express from 'express'
@@ -90,7 +91,8 @@ adminLoginRouter
 
   
 adminLoginRouter.put("/adminchangePassword/:id", adminchangePassword);
-  adminLoginRouter.get("/user_profile/:id", userProfile);
+adminLoginRouter.get("/user_profile/:id", userProfile);
+adminLoginRouter.put("/user_profile_update/:id", userProfileUpdate);
 
 
 
