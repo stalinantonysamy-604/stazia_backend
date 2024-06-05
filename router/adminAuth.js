@@ -32,7 +32,7 @@ const upload = multer({
 
 adminLoginRouter.post(
   "/uploaduserProfileImage",
-  protectadmin,
+  // protectadmin,
   upload.single("userProfile"),
   async (req, res) => {
     // const { originalname, path } = req.file;
