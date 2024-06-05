@@ -110,7 +110,7 @@ userRouer.put("/change_password/:id", changePassword);
 
 /* user Profile*/
 
-userRouer.get('/user_profile/:id', protect, userProfile)
+userRouer.get('/user_profile/:id', userProfile)
 
 
 /* user Profile*/
