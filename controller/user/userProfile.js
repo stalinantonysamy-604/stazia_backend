@@ -7,9 +7,9 @@ const userProfile =async(req,res)=>{
 
         const {id}=req.params
 
-        const userData=await userModel.findOne({id}).exec()
+        const userData=await userModel.findById(id).exec()
         if (userData) {
-            return res.statuse(200).json({userData})
+            return res.status(200).json({data:userData})
             
         }else{
             return res.status(401).json({message:'No user Data'})

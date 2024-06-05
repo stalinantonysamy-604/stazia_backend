@@ -103,7 +103,8 @@ function createCategoies(categories, parent = null) {
             "is_m_view": cate.is_m_view,
             "is_m_update": cate.is_m_update,
             "is_m_delete": cate.is_m_delete,
-            menu_id:cate.menu_id,
+            menu_id: cate.menu_id,
+            is_navigate:cate.is_navigate,
             children: createCategoies(categories, cate._id),
         });
     }
@@ -190,6 +191,7 @@ export const getAllMenu = async (req, res, next) => {
             //     { $match: { parent: null } }
             // // ]);
 
+            // console.log("catelist", catelist);
             res.status(200).json({
                 message: "success",
                 data: exists,
