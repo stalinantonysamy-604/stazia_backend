@@ -234,7 +234,8 @@ export const enableDisableCategory = async (req, res, next) => {
         const exists = await propertyCategoryModel.findById(id)
 
         if (exists) {
-            const ena_Dis_category = await propertyCategoryModel.findOneAndUpdate({ _id: id }, { isActive: !exists.isActive }, { new: true })
+            const ena_Dis_category = await propertyCategoryModel.findOneAndUpdate(
+                { _id: id }, { isActive: !exists.isActive }, { new: true })
 
             res.status(200).json({
                 message: "success",

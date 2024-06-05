@@ -37,7 +37,7 @@ import subAdminRouter from './router/subAdminAuth.js';
 import menuRouter from "./router/menuRouter.js"
 import contactRouter from "./router/contactRouter.js";
 
-import { sellerRouter } from "./router/sellerRequstRouter.js";
+import sellerRouter  from "./router/sellerRequstRouter.js";
 
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
