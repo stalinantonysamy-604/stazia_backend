@@ -63,34 +63,45 @@ const adminRegister = async (req, res) => {
 
 //***********admin login ************//
 const adminLogin = async (req, res) => {
-    try {
+  const { email, password } = req.body;
 
-        const { email, password } = req.body
-        if (!email || !password) {
+  if (!email || !password) {
+    return res.status(400).json({ message: "Please fill all field" });
+  }
 
-            return res.status(400).json({ message: 'Please fill all field' })
+  try {
+    const user = await userModel.findOne({ userEmail: email });
 
+    // Use UserModel instead of userModel
 
-        }
-        const admin = await userModel.findOne({ userEmail: email });
-
-        if (admin && (await admin.matchPassword(password))) {
-            const token = generateToken(admin._id);
-            return res.status(200).json({
-                _id: admin._id,
-                adminEmail: admin.userEmail,
-                token,
-            });
-        } else {
-            return res.status(401).json({ message: 'Invalid email or password' });
-        }
-
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: 'Internal server error' });
-
+    if (!user) {
+      return res.status(401).json({ message: "Invalid Email " }); // Use return here to exit the function after sending the response
     }
-}
+
+    // To checking user is block or unblock
+    if (user.isBlocked == true) {
+      return res.status(401).json({ message: " User is Blocked" });
+    }
+
+    let ispassword = await bcrypt.compare(password, user.password);
+    if (ispassword) {
+      const token = generateToken(user._id);
+
+      return res.json({
+        _id: user._id,
+        name: user.name,
+        //phone: user.userPhone,
+        adminEmail: user.userEmail,
+        isBlocked: user.isBlocked,
+        token,
+      });
+    } else {
+      return res.status(401).json({ message: "Invalid  password" });
+    }
+  } catch (error) {
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
 
 
 

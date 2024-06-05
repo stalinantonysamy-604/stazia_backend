@@ -1,20 +1,20 @@
 import bcrypt from "bcryptjs";
 import { Schema, model } from "mongoose";
 
-import { u } from "../../utilitis/configFile.js"
+import { u } from "../../utilitis/configFile.js";
 
 const userSchema = new Schema(
   {
-    seller_request_details:{
-    sendDate:{
-      type:Date
-    },
-    sendStatus:{
-      type: String,
-      enum: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      // 0->initial user ,  1->pending request ,2--> accpet ,3-->reject
-      default: "0"
-    }
+    seller_request_details: {
+      sendDate: {
+        type: Date,
+      },
+      sendStatus: {
+        type: String,
+        enum: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        // 0->initial user ,  1->pending request ,2--> accpet ,3-->reject
+        default: "0",
+      },
     },
     sellerStaus: {
       type: String,
@@ -75,9 +75,9 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-// userSchema.methods.matchPassword = async function (enteredPassword) {
-//   return await bcrypt.compare(enteredPassword, this.password);
-// };
+userSchema.methods.matchPassword = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
+};
 
 // userSchema.pre("save", async function (next) {
 //   if (!this.isModified("password")) {
@@ -89,8 +89,5 @@ const userSchema = new Schema(
 // });
 
 // Define the model using the model function and export it
-const userModel = model(
-  "user",
-  userSchema
-);
+const userModel = model("user", userSchema);
 export default userModel;
