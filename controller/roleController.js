@@ -3,6 +3,22 @@ import mongoSanitize from 'mongo-sanitize';
 import ExcelJS from 'exceljs';
 import sanitize from "mongo-sanitize";
 
+
+
+const flattenMenu = (nested) => {
+  const flat = [];
+  const flatten = (items) => {
+    items.forEach((item) => {
+      const { children, ...rest } = item;
+      flat.push(rest);
+      if (children && children.length > 0) {
+        flatten(children);
+      }
+    });
+  };
+  flatten(nested);
+  return flat;
+};
 const addRole = async (req, res) => {
     try {
         const { roleName, menu_allowed_frontend } = req.body;
@@ -16,26 +32,32 @@ const addRole = async (req, res) => {
             return res.status(400).json({ message: 'Please provide a menu_allowed_frontend' });
         }
 
+
         // Check for existing role with case-insensitive comparison
         const existingRole = await roleModel.findOne({ roleName: { $regex: new RegExp('^' + mongoSanitize(roleName) + '$', 'i') } });
         if (existingRole) {
             return res.status(400).json({ message: 'Role already exists' });
         }
+        let convert_old = await flattenMenu(menu_allowed_frontend);
+        // console.log("convert_old", convert_old);
 
         // Create and save the role in MongoDB
         const newRole = await roleModel.create({
-            roleName: mongoSanitize(roleName),
-            menu_allowed_frontend
+          roleName: mongoSanitize(roleName),
+          menu_allowed_frontend:convert_old,
         });
 
 
 
         // Send successful response with the created role data
-        return res.status(201).json({ data: newRole });
+        return res.status(201).json({
+            message:"Role created successfully",
+            data: newRole
+        });
 
     } catch (error) {
         console.error('Error adding role:', error);
-        return res.status(500).json({ message: 'Internal server error' });
+        return res.status(500).json({ message: error.message });
     }
 };
 
@@ -48,7 +70,9 @@ const addRole = async (req, res) => {
 const findRole = async (req, res) => {
     try {
 
-        const roleData = await roleModel.find().exec()
+        const roleData = await roleModel.find().sort({
+            createdAt: -1
+        })
         if (roleData) {
             return res.status(200).json({ data: roleData })
 
@@ -95,20 +119,6 @@ const getRoleById = async (req, res) => {
 //***********update role by  id  ************//
 
 
-const flattenMenu = (nested) => {
-    const flat = [];
-    const flatten = (items) => {
-        items.forEach(item => {
-            const { children, ...rest } = item;
-            flat.push(rest);
-            if (children && children.length > 0) {
-                flatten(children);
-            }
-        });
-    };
-    flatten(nested);
-    return flat;
-};
 const updateRole = async (req, res) => {
     try {
         const { id } = req.params
@@ -152,13 +162,20 @@ const deleteRole = async (req, res) => {
             await roleModel.findByIdAndUpdate(id, { isActive: false })
             const newRoleSatus = await roleModel.findById(id)
             console.log(newRoleSatus);
-            return res.status(200).json({ data: newRoleSatus })
+            return res.status(200).json({
+              message: "success",
+
+              data: newRoleSatus,
+            });
 
         }
         else if (roleData.isActive == false) {
             await roleModel.findByIdAndUpdate(id, { isActive: true })
             const newRoleSatus = await roleModel.findById(id)
-            return res.status(200).json({ data: newRoleSatus })
+            return res.status(200).json({
+                message:"success",
+                data: newRoleSatus
+            })
 
         }
         else {
