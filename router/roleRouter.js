@@ -1,6 +1,6 @@
 import express from 'express'
 //import role controller page
-import { addRole, findRole, getRoleById, updateRole, deleteRole,role_id_details_menu} from '../controller/roleController.js'
+import { addRole, findRole, getRoleById, updateRole, deleteRole,role_id_details_menu,findRolesAdmin} from '../controller/roleController.js'
 const roleRouter = express()
 
 /*create role*/
@@ -12,6 +12,13 @@ roleRouter.post('/add_role', addRole)
 roleRouter.get('/all_role', findRole)
 
 /*find role*/
+
+/*find adminrole*/
+
+roleRouter.get('/admin_all_role', findRolesAdmin)
+
+/*find role*/
+
 
 
 /*find by id role*/

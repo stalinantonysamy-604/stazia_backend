@@ -91,6 +91,30 @@ const findRole = async (req, res) => {
 }
 //***********find role ************//
 
+//***********find showing without user and buyer role ************//
+const findRolesAdmin = async (req, res) => {
+    try {
+
+        const roleData = await roleModel.find().where({ '_id': { $nin: ['662a002fcb93e7d267d887dd', '664b117314fe144c076865a0'] } })
+console.log(roleData)
+        if (roleData) {
+            return res.status(200).json({ data: roleData })
+
+        } else {
+            return res.status(402).json({ message: "No data " });
+        }
+
+    } catch (error) {
+
+        console.log(error);
+
+        return res.status(500).json({ message: 'Internal server error' })
+
+
+    }
+}
+//***********find showing without user and buyer role ************//
+
 //***********get role by id  ************//
 const getRoleById = async (req, res) => {
     try {
@@ -271,5 +295,5 @@ const role_id_details_menu = async (req, res, next) => {
 }
 
 export {
-    addRole, findRole, getRoleById, updateRole, deleteRole, role_id_details_menu
+    addRole, findRole, getRoleById, updateRole, deleteRole, role_id_details_menu,findRolesAdmin
 }
