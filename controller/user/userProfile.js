@@ -50,4 +50,30 @@ const userProfileUpdate = async (req, res) => {
   }
 };
 
-export { userProfile, userProfileUpdate };
+const userEnableDisable=async(req,res)=>{
+  const { id } = req.params
+  try {
+      const exists = await userModel.findById(id)
+      if (exists) {
+          const enable_disable = await userModel.findByIdAndUpdate(
+              { _id: id },
+              { isActive: !exists.isActive },
+              { new: true })
+          res.status(200).json({
+              message: "success",
+              data: enable_disable
+          })
+      }
+      else {
+          res.status(400).json({
+              message: "not exists"
+          })
+      }
+  } catch (error) {
+      res.status(500).json({
+          message: error.message
+      })
+  }
+}
+
+export { userProfile, userProfileUpdate,userEnableDisable };

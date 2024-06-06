@@ -32,7 +32,7 @@ const userLogin = async (req, res) => {
 
 
         // To checking user is block or unblock
-        if (user.isBlocked == true) {
+        if (user.isActive == false) {
             return res.status(401).json({ message: " User is Blocked" });
 
         }
@@ -85,6 +85,10 @@ const userGoogleLogin = async (req, res) => {
         if (emailfind) {
 
             if (emailfind && emailfind.account_type != "0") {
+                if (emailfind?.isActive == false) {
+                    return res.status(401).json({ message: " User is Blocked" });
+        
+                }
                 
             const existingUser = emailfind;
 

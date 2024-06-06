@@ -60,10 +60,10 @@ const userSchema = new Schema(
       required: true,
     },
 
-    isBlocked: {
+    isActive: {
       type: Boolean,
       required: true,
-      default: false,
+      default: true,
     },
 
     createdAt: {
@@ -75,9 +75,7 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-userSchema.methods.matchPassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
-};
+
 
 // userSchema.pre("save", async function (next) {
 //   if (!this.isModified("password")) {

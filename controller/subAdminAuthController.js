@@ -1,5 +1,6 @@
 import userModel from "../models/user/adminpanleUser.js";
 import sanitize from "mongo-sanitize";
+import bcrypt from "bcryptjs";
 
 //import { sendActivationEmail } from "../utilitis/sendActivationEmail.js";
 import generateToken from "../utilitis/genrateToken.js";
@@ -9,7 +10,7 @@ const subAdminRegister = async (req, res) => {
     try {
         const { subAdminEmail, password,roleId } = req.body;
 
-        if (!subAdminEmail || !password) {
+        if (!subAdminEmail || !password || !roleId) {
             return res.status(400).json({ message: 'Please fill all fields' });
         }
 
@@ -19,20 +20,16 @@ const subAdminRegister = async (req, res) => {
             return res.status(401).json({ message: 'Invalid email format' });
         }
 
-        // Validate password complexity
-        const passwordRegex = /^(?=.{8,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
-        if (!passwordRegex.test(password)) {
-            return res.status(401).json({ message: 'Password should be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character.' });
-        }
+       
 
         const existingSubAdmin = await userModel.findOne({ userEmail: subAdminEmail });
         if (existingSubAdmin) {
-            return res.status(400).json({ message: 'Admin already exists' });
+            return res.status(409).json({ message: 'Sub Admin already exists' });
         }
 
         const subAdminData = new userModel({
             userEmail: sanitize(subAdminEmail),
-            password: sanitize(password),
+            password: sanitize(await bcrypt.hash(password, 10),),
             roleId:sanitize(roleId)
         });
 
@@ -42,10 +39,11 @@ const subAdminRegister = async (req, res) => {
 
         return res.status(200).json({
             _id: subAdminData._id,
-            adminEmail: subAdminData.userEmail,
+            email: subAdminData.userEmail,
             token,
         });
     } catch (error) {
+        console.log(error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
@@ -63,8 +61,10 @@ const subAdminLogin = async (req, res) => {
         if (!subAdmin) {
             return res.status(401).json({ message: 'User not found' });
         }
+        let ispassword = await bcrypt.compare(password,subAdmin.password);
 
-        if (subAdmin && (await subAdmin.matchPassword(password))) {
+        if (ispassword) {
+
             const token = generateToken(subAdmin._id);
             return res.status(200).json({
                 _id: subAdmin?._id,
@@ -82,6 +82,67 @@ const subAdminLogin = async (req, res) => {
         return res.status(500).json({ message: error.message });
     }
 };
-export { subAdminRegister, subAdminLogin }
+
+const subAdminEdit = async (req, res) => {
+    try {
+        const { id } = req.params;
+        console.log(req.body,"lili");
+        const {  subAdminEmail,roleId } = req.body;
+    
+        const updatedUser = await userModel.findByIdAndUpdate(
+          id,
+          {
+            
+            userEmail: subAdminEmail,
+            roleId:roleId
+            
+          },
+          { new: true, runValidators: true }
+        );
+    
+        if (!updatedUser) {
+          return res.status(404).json({ message: "No user found" });
+        }
+    
+        return res
+          .status(200)
+          .json({ message: "User updated successfully", data: updatedUser });
+      } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+      }
+
+}
+
+const subAdminDisableEnable=async(req,res)=>{
+    const { id } = req.params
+    try {
+        const exists = await userModel.findById(id)
+        if (exists) {
+            const enable_disable = await userModel.findByIdAndUpdate(
+                { _id: id },
+                { isActive: !exists.isActive },
+                { new: true })
+            res.status(200).json({
+                message: "success",
+                data: enable_disable
+            })
+        }
+        else {
+            res.status(400).json({
+                message: "not exists"
+            })
+        }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+
+
+export { subAdminRegister, subAdminLogin, subAdminEdit, subAdminDisableEnable }
 
 

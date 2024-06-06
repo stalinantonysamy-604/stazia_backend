@@ -1,8 +1,9 @@
 import userModel from "../../models/user/userModel.js"
+import subAdminmodel from "../../models/user/adminpanleUser.js"
 
 const allUsers=async(req,res)=>{
     try {
-        const userData=await userModel.find().where({roleId:'664b117314fe144c076865a0'})
+        const userData=await userModel.find().where({roleId:'664b117314fe144c076865a0'}).select('-password')
         if (!userData) {
             return res.status(400).json({message:'No Data'})
             
@@ -19,15 +20,16 @@ const allUsers=async(req,res)=>{
 
 const allSubAdmin=async(req,res)=>{
     try {
-        const subAdminData=await userModel.find().where({roleId:'664d8e12399146db634f038e'}).populate('roleId').exec()
+        const subAdminData=await subAdminmodel.find().where({roleId:{$ne:'664b117314fe144c076865a0'}}).populate('roleId').select('-password').exec()
         if (!subAdminData) {
             return res.status(400).json({message:'No Data'})
             
         }else{
+           
             return res.status(200).json({data:subAdminData})
         }
         
-    } catch (error) {
+    } catch (error) {   
         console.log(error);
         res.status(500).json({message:error.message})
         
