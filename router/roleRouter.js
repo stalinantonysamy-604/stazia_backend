@@ -24,7 +24,7 @@ roleRouter.patch('/update_role/:id',updateRole)
 /*update role  by id */
 
 /*delete role  by id */
-roleRouter.patch('/role_status/:id',deleteRole)
+roleRouter.put('/role_status/:id',deleteRole)
 /*delete role  by id */
 
 roleRouter.get("/role_id_details_menu/:id",role_id_details_menu)
