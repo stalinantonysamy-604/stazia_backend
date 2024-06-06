@@ -15,6 +15,10 @@ const userSchema = new Schema(
         // 0->initial user ,  1->pending request ,2--> accpet ,3-->reject
         default: "0",
       },
+      seller_account:{
+        type:Boolean,
+        default:false
+      },
     },
     sellerStaus: {
       type: String,
@@ -70,6 +74,10 @@ const userSchema = new Schema(
       type: Date,
       required: true,
       default: Date.now,
+    },
+    isActive:{
+      type:Boolean,
+      default:true
     },
   },
   { timestamps: true }
