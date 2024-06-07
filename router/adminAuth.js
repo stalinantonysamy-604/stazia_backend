@@ -62,6 +62,53 @@ adminLoginRouter.post(
   }
 );
 
+
+adminLoginRouter.post(
+  "/uploadMultiple",
+
+  upload.array("uploadMultiples", 10),
+  async (req, res) => {
+    // const { originalname, path } = req.file;
+    // console.log(req.files, "fizzzzzzzzzzzzle");
+    const bucketName = u.service_about_whystaycia_Bucket; // Replace with your S3 bucket name
+    // const fileKey = `testingUpload/${originalname}`; // Modify the key as needed, this is the path in the bucket where the image will be stored
+    if (!req.files || req?.files?.length < 1) {
+      return res.status(400).json({
+        message: "Please upload the file",
+      });
+    }
+    try {
+      console.log(req.files);
+      const uploader = (path) => awsUploadImage(bucketName, path);
+      const urls = [];
+      const files = req.files;
+      for (const file of files) {
+        //  const { path } = file;
+        const newPath = await uploader(file);
+        urls.push(newPath);
+        //  fs.unlinkSync(path);
+      }
+      const images = urls.map((file) => {
+        return {
+          url: file.url.split(".com")[1],
+          mediaType: file.mediaType,
+          mediaformat: file.mediaformat,
+          fieldname: file.fieldname,
+        };
+      });
+      // const images = urls.map((file) => file);
+      res.status(200).json({
+        message: "success",
+        success: true,
+        data: images,
+      });
+    } catch (err) {
+      console.error("Error uploading image:", err);
+      res.status(500).json({ error: "Failed to upload image to AWS" });
+    }
+  }
+);
+
 //register admin
 adminLoginRouter.post('/register',adminRegister)
 
