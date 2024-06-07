@@ -40,6 +40,8 @@ import contactRouter from "./router/contactRouter.js";
 import sellerRouter  from "./router/sellerRequstRouter.js";
 
 
+import serviceEnquiryRouter from "./router/serviceEnquiryRouter.js"
+
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
 // const propertyTypeRoute = require ("./Routes/propertyTypeRoute.js")
 
@@ -112,6 +114,8 @@ app.use("/api/menu",menuRouter)
 
 
 app.use("/api/contact", contactRouter);
+
+app.use("/api/serviceEnquiry",serviceEnquiryRouter)
 
 
 app.use("/", function (req, res) {

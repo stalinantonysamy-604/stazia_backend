@@ -278,12 +278,12 @@ export const getAllPropertyCategoryPagination = async (req, res, next) => {
 }
 
 export const getAllActivePropertyCategoryPagination = async (req, res, next) => {
-    const { page = 1, limit = 10, search = '', isActive = true} = req.query;
+    const { page = 1, limit = 10, search = '',} = req.query;
 
     try {
        
         const searchQuery = {
-            isActive:isActive === 'true',
+            isActive:true,
             ...(search && { categoryName: new RegExp(search, 'i') })
         };
 
