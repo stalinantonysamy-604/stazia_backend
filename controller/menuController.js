@@ -1,5 +1,5 @@
 import menuModel from "../models/menuModel.js"
-import userModel from "../models/user/userModel.js"
+import userModel from "../models/user/adminpanleUser.js"
 
 
 export const createMenu = async (req, res, next) => {
@@ -82,33 +82,67 @@ export const createMenu = async (req, res, next) => {
 
 
 // Function to build the tree structure with ordering
-function createCategoies(categories, parent = null) {
-    const categoryList = [];
-    let category;
-    if (parent == null) {
-        category = categories.filter((cat) => cat.parent == undefined);
-    } else {
-        category = categories.filter((cat) => cat.parent?.toString() == parent);
-    }
-    category.sort((a, b) => a.order - b.order);
+function menucreateCategoies(categories, parent = null) {
+  const categoryList = [];
+  let category;
+  if (parent == null) {
+    category = categories.filter((cat) => cat.parent == undefined);
+  } else {
+    category = categories.filter((cat) => cat.parent?.toString() == parent);
+  }
+  category.sort((a, b) => a.order - b.order);
 
-    for (let cate of category) {
-        // console.log("Dddd", cate);
-        categoryList.push({
-            _id: cate._id,
-            parent: cate.parent,
-            menu_name: cate.menu_name,
-            order: cate.order,
-            is_m_create: cate.is_m_create,
-            "is_m_view": cate.is_m_view,
-            "is_m_update": cate.is_m_update,
-            "is_m_delete": cate.is_m_delete,
-            menu_id: cate.menu_id,
-            is_navigate:cate.is_navigate,
-            children: createCategoies(categories, cate._id),
-        });
-    }
-    return categoryList;
+  for (let cate of category) {
+    // console.log("Dddd", cate);
+    categoryList.push({
+      _id: cate._id,
+      parent: cate.parent,
+      menu_name: cate.menu_name,
+      order: cate.order,
+      is_m_create: cate.is_m_create,
+      is_m_view: cate.is_m_view,
+      is_m_update: cate.is_m_update,
+      is_m_delete: cate.is_m_delete,
+      menu_id: cate._id,
+      is_navigate: cate.is_navigate,
+      navigate_name: cate.navigate_name,
+      label: cate.menu_name,
+      key: cate.id,
+      icon: "rty",
+      children: menucreateCategoies(categories, cate._id),
+    });
+  }
+  return categoryList;
+}
+
+function createCategoies(categories, parent = null) {
+  const categoryList = [];
+  let category;
+  if (parent == null) {
+    category = categories.filter((cat) => cat.parent == undefined);
+  } else {
+    category = categories.filter((cat) => cat.parent?.toString() == parent);
+  }
+  category.sort((a, b) => a.order - b.order);
+
+  for (let cate of category) {
+    console.log("Dddd", cate);
+    categoryList.push({
+      _id: cate._id,
+      parent: cate.parent,
+      menu_name: cate.menu_name,
+      order: cate.order,
+      is_m_create: cate.is_m_create,
+      is_m_view: cate.is_m_view,
+      is_m_update: cate.is_m_update,
+      is_m_delete: cate.is_m_delete,
+      menu_id: cate.menu_id,
+      is_navigate: cate.is_navigate,
+      navigate_name:cate.navigate_name,
+      children: createCategoies(categories, cate._id),
+    });
+  }
+  return categoryList;
 }
 export const getAllMenu = async (req, res, next) => {
     try {
@@ -117,7 +151,7 @@ export const getAllMenu = async (req, res, next) => {
         })
         // .select("is_m_create is_m_view is_m_update is_m_delete")
         if (exists.length > 0) {
-            const catelist = await createCategoies(exists);
+            const catelist = await menucreateCategoies(exists);
 
             // const tree = buildTree(exists);
             // const menus = await menuModel.aggregate([
@@ -238,32 +272,33 @@ export const getAllrolebaseMenu = async (req, res, next) => {
                 )
                 .map(items => {
                     return {
-                        "is_m_create": items.is_m_create,
-                        "is_m_view": items.is_m_view,
-                        "is_m_update": items.is_m_update,
-                        "is_m_delete": items.is_m_delete,
-                        "_id": items.menu_id._id,
-                        "menu_id": items.menu_id._id,
-                        "menu_type": items.menu_id.menu_type,
-                        "menu_name": items.menu_id.menu_name,
-                        "navigate_name": items.menu_id.navigate_name,
-                        "parent": items.menu_id.parent,
-                        "order": items.menu_id.order,
-                        "icon_name": items.menu_id.icon_name,
-                        "level": items.menu_id.level,
-                    }
+                    //   items,
+                      is_m_create: items.is_m_create,
+                      is_m_view: items.is_m_view,
+                      is_m_update: items.is_m_update,
+                      is_m_delete: items.is_m_delete,
+                      _id: items.menu_id._id,
+                      menu_id: items.menu_id._id,
+                      menu_type: items.menu_id.menu_type,
+                      menu_name: items.menu_id.menu_name,
+                      navigate_name: items.menu_id.navigate_name,
+                      parent: items.menu_id.parent,
+                      order: items.menu_id.order,
+                      icon_name: items.menu_id.icon_name,
+                      level: items.menu_id.level,
+                      is_navigate: items.menu_id.is_navigate,
+                    };
                 })
                 // console.log("newConcept",newConcept)
 
                 const catelist = await createCategoies(newConcept);
 
             res.status(200).json({
-                message: "success",
-                // data: exists,
-                // newConcept,
-                catelist
-
-            })
+              message: "success",
+              data: newConcept,
+              // newConcept,
+              catelist,
+            });
         }
         else {
             res.status(400).json({
