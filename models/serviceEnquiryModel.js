@@ -1,32 +1,32 @@
 import mongoose from "mongoose";
 
 const service_enquiry_Schema = new mongoose.Schema({
-    serviceEnquiry:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"services"
+    serviceEnquiry: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "services"
     },
-    email:{
-        type:String
-    },  
-    name:{
-        type:String
+    email: {
+        type: String
     },
-    phoneNumber:{
-        type:Number
+    name: {
+        type: String
     },
-    description:{
-        type:String
+    phoneNumber: {
+        type: Number
     },
-    isActive:{
-        type:Boolean,
-        default:true
+    description: {
+        type: String
+    }, phdetail: {},
+    isActive: {
+        type: Boolean,
+        default: true
     },
-    isDelete:{
-        type:Boolean,
-        default:false
+    isDelete: {
+        type: Boolean,
+        default: false
     },
-},{timestamps:true})
+}, { timestamps: true })
 
-const service_enquiry = mongoose.model("serviceEnquirys",service_enquiry_Schema)
+const service_enquiry = mongoose.model("serviceEnquirys", service_enquiry_Schema)
 
 export default service_enquiry

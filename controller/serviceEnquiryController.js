@@ -3,7 +3,7 @@ import stayciaServicesModel from "../models/stayciaServicesModel.js"
 
 
 export const serviceEnquiryCreate = async (req, res, next) => {
-    const {serviceEnquiry,email,name,phoneNumber,description} = req.body
+    const {serviceEnquiry,email,name,phoneNumber,description,phdetail} = req.body
 
     if(!serviceEnquiry) {
        return res.status(400).json({
@@ -35,7 +35,7 @@ export const serviceEnquiryCreate = async (req, res, next) => {
         })
 
         if(exists){
-            const newEnquiry = await serviceEnquiryModel.create({serviceEnquiry,email,name,phoneNumber,description})
+            const newEnquiry = await serviceEnquiryModel.create({serviceEnquiry,email,name,phoneNumber,description,phdetail})
             res.status(201).json({
                 message:"Your Enquiry Submited Successfully"
             })
