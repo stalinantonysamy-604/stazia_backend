@@ -26,7 +26,7 @@ roleRouter.get('/get_role/:id',getRoleById)
 /*find by id role*/
 
 /*update role  by id */
-roleRouter.patch('/update_role/:id',updateRole)
+roleRouter.put('/update_role',updateRole)
 
 /*update role  by id */
 

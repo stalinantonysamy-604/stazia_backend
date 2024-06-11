@@ -1,5 +1,6 @@
 import menuModel from "../models/menuModel.js"
 import userModel from "../models/user/adminpanleUser.js"
+import roleModel from "../models/roleModel.js";
 
 
 export const createMenu = async (req, res, next) => {
@@ -304,39 +305,66 @@ export const getAllrolebaseMenu = async (req, res, next) => {
         if (exists) {
 
 
-            let newConcept = await exists?.roleId?.menu_allowed_frontend?.
-                filter(item =>
-                    (item.is_m_create == true && item.menu_id.is_m_create == true)
-                    || (item.is_m_view == true && item.menu_id.is_m_view == true)
+            let newConcept =
+              (await exists?.roleId?.menu_allowed_frontend
+                ?.filter(
+                  (item) =>
+                    (item.is_m_create == true &&
+                      item.menu_id.is_m_create == true) ||
+                    (item.is_m_view == true && item.menu_id.is_m_view == true)
                 )
-                .map(items => {
-                    return {
+                .map((items) => {
+                  return {
                     //   items,
-                      is_m_create: items.is_m_create,
-                      is_m_view: items.is_m_view,
-                      is_m_update: items.is_m_update,
-                      is_m_delete: items.is_m_delete,
-                      _id: items.menu_id._id,
-                      menu_id: items.menu_id._id,
-                      menu_type: items.menu_id.menu_type,
-                      menu_name: items.menu_id.menu_name,
-                      navigate_name: items.menu_id.navigate_name,
-                      parent: items.menu_id.parent,
-                      order: items.menu_id.order,
-                      icon_name: items.menu_id.icon_name,
-                      level: items.menu_id.level,
-                      is_navigate: items.menu_id.is_navigate,
-                    };
-                }) || []
+                    is_m_create: items.is_m_create,
+                    is_m_view: items.is_m_view,
+                    is_m_update: items.is_m_update,
+                    is_m_delete: items.is_m_delete,
+                    _id: items.menu_id._id,
+                    menu_id: items.menu_id._id,
+                    menu_type: items.menu_id.menu_type,
+                    menu_name: items.menu_id.menu_name,
+                    navigate_name: items.menu_id.navigate_name,
+                    parent: items.menu_id.parent,
+                    order: items.menu_id.order,
+                    icon_name: items.menu_id.icon_name,
+                    level: items.menu_id.level,
+                    is_navigate: items.menu_id.is_navigate,
+                  };
+                })) || [];
+            let newConcept2 =
+                  (await exists?.roleId?.menu_allowed_frontend
+                    ?.map((items) => {
+                      return {
+                        //   items,
+                        is_m_create: items.is_m_create,
+                        is_m_view: items.is_m_view,
+                        is_m_update: items.is_m_update,
+                        is_m_delete: items.is_m_delete,
+                        _id: items.menu_id._id,
+                        menu_id: items.menu_id._id,
+                        menu_type: items.menu_id.menu_type,
+                        menu_name: items.menu_id.menu_name,
+                        navigate_name: items.menu_id.navigate_name,
+                        parent: items.menu_id.parent,
+                        order: items.menu_id.order,
+                        icon_name: items.menu_id.icon_name,
+                        level: items.menu_id.level,
+                        is_navigate: items.menu_id.is_navigate,
+                      };
+                    })) || [];
                 // console.log("newConcept",newConcept)
 
-                const catelist = await createCategoies(newConcept);
+                const catelist2 = await createCategoies(newConcept);
+                const catelist = await createCategoies(newConcept2);
 
             res.status(200).json({
               message: "success",
               data: newConcept,
               // newConcept,
               catelist,
+              catelist2,
+              roleDeatils: exists,
             });
         }
         else {
@@ -344,6 +372,101 @@ export const getAllrolebaseMenu = async (req, res, next) => {
                 message: "not exists"
             })
         }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+export const getAllrolebaseMenu_two = async (req, res, next) => {
+    let {roleid} = req.params
+    console.log("h", roleid);
+    try {
+      const exists = await roleModel.findOne({
+        _id: roleid,
+        // isActive: true
+      }).
+          populate( {
+            path: "menu_allowed_frontend.menu_id",
+            model: "menudetails",
+        
+          // select: "menu_allowed_frontend"
+        });
+      //   .populate({
+      //     path: "roleId",
+      //     populate: {
+      //       path: "menu_allowed_frontend.menu_id",
+      //       model: "menudetails",
+      //     },
+      //     // select: "menu_allowed_frontend"
+      //   });
+      // .select("is_m_create is_m_view is_m_update is_m_delete")
+      if (exists) {
+        let newConcept =
+          (await exists?.menu_allowed_frontend
+            ?.filter(
+              (item) =>
+                (item.is_m_create == true &&
+                  item.menu_id.is_m_create == true) ||
+                (item.is_m_view == true && item.menu_id.is_m_view == true)
+            )
+            .map((items) => {
+              return {
+                //   items,
+                is_m_create: items.is_m_create,
+                is_m_view: items.is_m_view,
+                is_m_update: items.is_m_update,
+                is_m_delete: items.is_m_delete,
+                _id: items.menu_id._id,
+                menu_id: items.menu_id._id,
+                menu_type: items.menu_id.menu_type,
+                menu_name: items.menu_id.menu_name,
+                navigate_name: items.menu_id.navigate_name,
+                parent: items.menu_id.parent,
+                order: items.menu_id.order,
+                icon_name: items.menu_id.icon_name,
+                level: items.menu_id.level,
+                is_navigate: items.menu_id.is_navigate,
+              };
+            })) || [];
+        let newConcept2 =
+          (await exists?.menu_allowed_frontend?.map((items) => {
+            return {
+              //   items,
+              is_m_create: items.is_m_create,
+              is_m_view: items.is_m_view,
+              is_m_update: items.is_m_update,
+              is_m_delete: items.is_m_delete,
+              _id: items.menu_id._id,
+              menu_id: items.menu_id._id,
+              menu_type: items.menu_id.menu_type,
+              menu_name: items.menu_id.menu_name,
+              navigate_name: items.menu_id.navigate_name,
+              parent: items.menu_id.parent,
+              order: items.menu_id.order,
+              icon_name: items.menu_id.icon_name,
+              level: items.menu_id.level,
+              is_navigate: items.menu_id.is_navigate,
+            };
+          })) || [];
+        // console.log("newConcept",newConcept)
+
+        const catelist2 = await createCategoies(newConcept);
+        const catelist = await createCategoies(newConcept2);
+
+        res.status(200).json({
+          message: "success",
+          data: newConcept,
+          // newConcept,
+          catelist,
+          catelist2,
+          roleDeatils: exists,
+        });
+      } else {
+        res.status(400).json({
+          message: "not exists",
+        });
+      }
     } catch (error) {
         res.status(500).json({
             message: error.message
