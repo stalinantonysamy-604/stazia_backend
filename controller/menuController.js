@@ -115,32 +115,71 @@ function menucreateCategoies(categories, parent = null) {
   return categoryList;
 }
 
+
+//erukatum
+// function createCategoies(categories, parent = null) {
+//   const categoryList = [];
+//   let category;
+//   if (parent == null) {
+//     category = categories.filter((cat) => cat.parent == undefined);
+//   } else {
+//     category = categories.filter((cat) => cat.parent?.toString() == parent);
+//   }
+//   category.sort((a, b) => a.order - b.order);
+
+//   for (let cate of category) {
+//     console.log("Dddd", cate);
+//     categoryList.push({
+//       _id: cate._id,
+//       parent: cate.parent,
+//       menu_name: cate.menu_name,
+//       order: cate.order,
+//       is_m_create: cate.is_m_create,
+//       is_m_view: cate.is_m_view,
+//       is_m_update: cate.is_m_update,
+//       is_m_delete: cate.is_m_delete,
+//       menu_id: cate.menu_id,
+//       is_navigate: cate.is_navigate,
+//       navigate_name:cate.navigate_name,
+//       children: createCategoies(categories, cate._id),
+//     });
+//   }
+//   return categoryList;
+// }
+
 function createCategoies(categories, parent = null) {
   const categoryList = [];
   let category;
+
   if (parent == null) {
-    category = categories.filter((cat) => cat.parent == undefined);
+    category = categories.filter((cat) => cat.parent == null);
   } else {
     category = categories.filter((cat) => cat.parent?.toString() == parent);
   }
+
   category.sort((a, b) => a.order - b.order);
 
   for (let cate of category) {
-    console.log("Dddd", cate);
-    categoryList.push({
-      _id: cate._id,
-      parent: cate.parent,
-      menu_name: cate.menu_name,
-      order: cate.order,
-      is_m_create: cate.is_m_create,
-      is_m_view: cate.is_m_view,
-      is_m_update: cate.is_m_update,
-      is_m_delete: cate.is_m_delete,
-      menu_id: cate.menu_id,
-      is_navigate: cate.is_navigate,
-      navigate_name:cate.navigate_name,
-      children: createCategoies(categories, cate._id),
-    });
+    // Recursive call to get children categories
+    const children = createCategoies(categories, cate._id);
+
+    // Filter out categories that are not navigable and have no children
+    if (cate.is_navigate || children.length > 0) {
+      categoryList.push({
+        _id: cate._id,
+        parent: cate.parent,
+        menu_name: cate.menu_name,
+        order: cate.order,
+        is_m_create: cate.is_m_create,
+        is_m_view: cate.is_m_view,
+        is_m_update: cate.is_m_update,
+        is_m_delete: cate.is_m_delete,
+        menu_id: cate.menu_id,
+        is_navigate: cate.is_navigate,
+        navigate_name: cate.navigate_name,
+        children: children,
+      });
+    }
   }
   return categoryList;
 }
@@ -288,7 +327,7 @@ export const getAllrolebaseMenu = async (req, res, next) => {
                       level: items.menu_id.level,
                       is_navigate: items.menu_id.is_navigate,
                     };
-                })
+                }) || []
                 // console.log("newConcept",newConcept)
 
                 const catelist = await createCategoies(newConcept);

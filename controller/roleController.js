@@ -21,40 +21,42 @@ const flattenMenu = (nested) => {
 };
 const addRole = async (req, res) => {
     try {
-        const { roleName, menu_allowed_frontend } = req.body;
+      const { roleName, menu_allowed_frontend } = req.body;
 
-        // Validate roleName
-        if (!roleName) {
-            return res.status(400).json({ message: 'Please provide a role name' });
-        }
-        if (!menu_allowed_frontend ||
-            menu_allowed_frontend.length == 0) {
-            return res.status(400).json({ message: 'Please provide a menu_allowed_frontend' });
-        }
+      // Validate roleName
+      if (!roleName) {
+        return res.status(400).json({ message: "Please provide a role name" });
+      }
+      if (!menu_allowed_frontend || menu_allowed_frontend.length == 0) {
+        return res
+          .status(400)
+          .json({ message: "Please provide a menu_allowed_frontend" });
+      }
 
+      // Check for existing role with case-insensitive comparison
+      const existingRole = await roleModel.findOne({
+        roleName: {
+          $regex: new RegExp("^" + mongoSanitize(roleName) + "$", "i"),
+        },
+      });
+      if (existingRole) {
+        return res.status(400).json({ message: "Role already exists" });
+      }
+      let convert_old = menu_allowed_frontend
+    //   let convert_old = await flattenMenu(menu_allowed_frontend);
+      // console.log("convert_old", convert_old);
 
-        // Check for existing role with case-insensitive comparison
-        const existingRole = await roleModel.findOne({ roleName: { $regex: new RegExp('^' + mongoSanitize(roleName) + '$', 'i') } });
-        if (existingRole) {
-            return res.status(400).json({ message: 'Role already exists' });
-        }
-        let convert_old = await flattenMenu(menu_allowed_frontend);
-        // console.log("convert_old", convert_old);
+      // Create and save the role in MongoDB
+      const newRole = await roleModel.create({
+        roleName: mongoSanitize(roleName),
+        menu_allowed_frontend: convert_old,
+      });
 
-        // Create and save the role in MongoDB
-        const newRole = await roleModel.create({
-          roleName: mongoSanitize(roleName),
-          menu_allowed_frontend:convert_old,
-        });
-
-
-
-        // Send successful response with the created role data
-        return res.status(201).json({
-            message:"Role created successfully",
-            data: newRole
-        });
-
+      // Send successful response with the created role data
+      return res.status(201).json({
+        message: "Role created successfully",
+        data: newRole,
+      });
     } catch (error) {
         console.error('Error adding role:', error);
         return res.status(500).json({ message: error.message });
