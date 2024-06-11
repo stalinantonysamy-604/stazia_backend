@@ -6,7 +6,7 @@ const getAllSellerList = async (req, res) => {
             "seller_request_details.sendStatus": { $ne: '0' },
             roleId: '664b117314fe144c076865a0'
         });
-        const count = await userModel.estimatedDocumentCount()
+        const count = await userModel.countDocuments()
         console.log(count, "lll");
         if (userData.length == 0) {
             return res.status(400).json({ message: 'No Data' })
@@ -288,7 +288,10 @@ export const getSellerListPagination = async (req, res, next) => {
 
 export const getSellerList = async (req, res, next) => {
     try {
-        const exists = await userModel.find({ isActive: true })
+        const exists = await userModel.find({
+          isActive: true,
+          "seller_request_details.sendStatus": "2",
+        });
         if (exists.length > 0) {
             res.status(200).json({
                 message: "success",
