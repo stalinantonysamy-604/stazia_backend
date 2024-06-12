@@ -10,7 +10,7 @@ import {
 } from "../../controller/user/forgotPassword.js";
 import { userProfile, userProfileUpdate,userEnableDisable } from '../../controller/user/userProfile.js';
 import { protect } from '../../middleware/protect.js';
-
+import { userDetails } from '../../controller/user/allUsers.js';
 const userRouer = express.Router();
 import multer from "multer";
 import { awsUploadImage } from '../../utilitis/awsUpload.js';
@@ -122,7 +122,7 @@ userRouer.put('/user_enable_disable/:id', userEnableDisable)
 
 /*user enable disable*/
 
-
+userRouer.get('/user_data/:id',userDetails)
 
 
 

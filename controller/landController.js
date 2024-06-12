@@ -1,10 +1,10 @@
 //import land controller page
 import mongoose from "mongoose";
 import landModels from "../models/landModel.js";
-const objectId = mongoose.Types.ObjectId
+
 //add land
 const addLand = async (req, res) => {
-    console.log(req.body, "llll");
+  
     try {
         const {
           name,
@@ -44,6 +44,7 @@ const addLand = async (req, res) => {
           commission,
           categoryies,
         } = req.body;
+
 
 
 
@@ -95,13 +96,16 @@ const addLand = async (req, res) => {
         }
 
 
+       
+
+
 
 
     } catch (error) {
 
         console.log(error);
 
-        return res.status(500).json({ message: 'Internal server error' })
+        return res.status(500).json({ message: error.message })
 
     }
 }
@@ -508,7 +512,7 @@ const uiFindLand = async (req, res) => {
         .exec();
       return res
         .status(200)
-        .json({ status: "success", data: getdata, length: getlength });
+        .json({ status: "success", data: getdata,startDate:startDate,endDate:endDate, length: getlength });
     }
 
     console.log(
@@ -574,7 +578,7 @@ const uiFindLand = async (req, res) => {
     const getlength = getdata.length;
     res
       .status(200)
-      .json({ status: "success", data: getdata, length: getlength });
+      .json({ status: "success", data: getdata, startDate:startDate,endDate:endDate,length: getlength });
   } catch {
     res.status(500).json({ error: "Internal server error" });
   }
