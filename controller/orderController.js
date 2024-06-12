@@ -1,6 +1,5 @@
 import orderModel from "../models/orderModel.js";
 
-import Razorpay from "razorpay";
 import crypto from "crypto";
 import dotenv from "dotenv";
 

@@ -42,6 +42,7 @@ import sellerRouter  from "./router/sellerRequstRouter.js";
 
 import serviceEnquiryRouter from "./router/serviceEnquiryRouter.js"
 import orderRouter from './router/orderRouter.js';
+import bookingRouter from "./router/bookingRouter.js";
 
 // const propertyCategoryRoute = require("./Routes/propertyCategoryRoute.js")
 // const propertyTypeRoute = require ("./Routes/propertyTypeRoute.js")
@@ -120,7 +121,7 @@ app.use("/api/serviceEnquiry",serviceEnquiryRouter)
 
 
 app.use("/api/order",orderRouter)
-
+app.use("/api/book", bookingRouter);
 
 app.use("/", function (req, res) {
   res.status = 200;
