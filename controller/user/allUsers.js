@@ -50,7 +50,23 @@ const allSellers = async (req, res) => {
     console.log(error);
     res.status(500).json({ message: error.message });
   }
-};    
+};  
+
+const userDetails=async(req,res)=>{
+  try {
+    const {id}=req.params
+    const userData=await userModel.findById(id)
+    if (userData) {
+      return res.status(200).json({data:userData})
+    }
+    
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: error.message });
+
+    
+  }
+}
 
 
-export {allUsers,allSubAdmin,allSellers}
+export {allUsers,allSubAdmin,allSellers,userDetails}
