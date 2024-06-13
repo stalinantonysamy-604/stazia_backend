@@ -1,6 +1,8 @@
 //import land controller page
 import mongoose from "mongoose";
 import landModels from "../models/landModel.js";
+// const objectId = mongoose.Types.ObjectId
+import  {ObjectId}  from 'mongodb' // Ensure ObjectId is imported from 'mongodb'
 
 //add land
 const addLand = async (req, res) => {
@@ -206,6 +208,9 @@ const findAllLandByUserId = async (req, res) => {
 
 
 const addreview = async (req, res, next) => {
+  let {_id:reviewUser} = req.user
+
+  console.log("login",reviewUser)
     // reviews: [
     //     {
     //         reviewTitle:{
@@ -227,11 +232,11 @@ const addreview = async (req, res, next) => {
     //     },
     // ],
     const { id } = req.params
-    const { reviewTitle, description, ratingNumber, reviewUser } = req.body
+    const { reviewTitle, description, ratingNumber } = req.body
 
     if (!ratingNumber) {
         return res.status(400).json({
-            message: "Please select the rating"
+            message: "Please select the ratingNumber"
         })
     }
 
@@ -248,7 +253,7 @@ const addreview = async (req, res, next) => {
                 reviews: { $elemMatch: { reviewUser: reviewUser } }
 
             })
-            console.log(existsLoginUserReview, "existsLoginUserReview")
+            // console.log(existsLoginUserReview, "existsLoginUserReview")
 
             if (!existsLoginUserReview) {
                 //add new review
@@ -268,7 +273,7 @@ const addreview = async (req, res, next) => {
 
                 const ratingCalculation = await landModels.aggregate([
                     {
-                        $match: { _id: objectId.createFromHexString(id) }
+                        $match: { _id:new  ObjectId(id) }
                     },
                     {
                         $unwind: "$reviews"
@@ -310,7 +315,7 @@ const addreview = async (req, res, next) => {
                 })
                 const ratingCalculation = await landModels.aggregate([
                     {
-                        $match: { _id: objectId.createFromHexString(id) }
+                        $match: { _id:new  ObjectId(id) }
                     },
                     {
                         $unwind: "$reviews"
@@ -583,6 +588,90 @@ const uiFindLand = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+export const land_id = async (req, res, next) => {
+  const { page = 1, limit = 10, search='' } = req.query;
+
+  const {id} = req.params
+  try {
+
+    const searchQuery = search ? { propertyType: new RegExp(search, 'i') } : {};
+    const total =  await landModels.aggregate([
+      {
+        $match: {
+          _id:new  ObjectId(id)
+        }
+      },
+      {
+        $project: {
+          reviewCount: { $size: "$reviews" }
+        }
+      },
+    ]);
+    
+
+    const exists = await landModels.aggregate([
+      {
+        $match:{
+          _id: new ObjectId(id)
+        }
+      },{
+        $project:{
+          reviews:1
+        }
+      },{
+        $unwind:"$reviews"
+      },
+      {
+        $lookup: {
+          from: "users", // Name of the users collection
+          localField: "reviews.reviewUser",
+          foreignField: "_id",
+          as: "reviewUserDetails"
+        }
+      },
+      {
+        $unwind: "$reviewUserDetails"
+      },
+      {
+        $project: {
+          reviewId: "$reviews._id",
+          reviewUserId: "$reviews.reviewUser",
+          reviewIsActive: "$reviews.isActive",
+          reviewTime: "$reviews.reviewTime",
+          ratingNumber: "$reviews.ratingNumber",
+          reviewUserName: "$reviewUserDetails.name", // Assuming 'name' is a field in the users collection
+          reviewUserEmail: "$reviewUserDetails.email" // Assuming 'email' is a field in the users collection
+        }
+      },
+      {
+        $skip: (page - 1) * limit
+      },
+      {
+        $limit: parseInt(limit)
+      }
+    ])
+    if(exists) {
+      res.status(200).json({
+        message:"success",
+        data:exists,
+        total:total[0]?.reviewCount || 0,
+        page,
+        pages: Math.ceil((total[0]?.reviewCount || 0) / limit)
+      })
+    }
+
+    else{
+      res.status(400).json({
+        message:"not exists"
+      })
+    }
+  } catch (error) {
+   res.status(500).json({
+    message:error.message
+   })
+  }
+}
 
 export {
   addLand,

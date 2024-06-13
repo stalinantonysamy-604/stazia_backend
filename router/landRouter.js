@@ -8,7 +8,9 @@ import {
   findAllLandByUserId,
   findOneLandDetails,
   uiFindLand,
+  land_id
 } from "../controller/landController.js";
+import { protect } from "../middleware/protect.js";
 
 //add land router
 landRouter.post("/add_land", addLand);
@@ -25,7 +27,7 @@ landRouter.get("/find_one_land/:id", findOneLandDetails);
 
 landRouter.get("/find_land_user/:id", findAllLandByUserId);
 
-landRouter.put("/addReview/:id", addreview);
+landRouter.put("/addReview/:id",protect, addreview);
 
 //find land by id
 
@@ -36,4 +38,9 @@ landRouter.put('/edit_land/:id', editLand)
 
 //property find in client side
 landRouter.get("/uifindland", uiFindLand);
+
+
+landRouter.get("/list_review_land/:id", land_id);
+
+
 export default landRouter;
