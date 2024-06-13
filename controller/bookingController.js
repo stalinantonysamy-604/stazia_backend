@@ -73,13 +73,13 @@ const storeRecentlyViewed = async (req, res) => {
 
     if (!recentlyViewedDoc) {
       // If no document exists, create a new one
-      recentlyViewedDoc = new recentlyViewed({
+      recentlyViewedDoc = new recentlyViewedModel.create({
         userId,
         productIds: [productId],
       });
     } else {
       // If document exists, add the new product ID
-      const productIndex = recentlyViewedModel.productIds.indexOf(productId);
+      const productIndex = recentlyViewedDoc.productIds.indexOf(productId);
 
       if (productIndex !== -1) {
         // If the product is already in the list, remove it
@@ -105,12 +105,12 @@ const storeRecentlyViewed = async (req, res) => {
 };
 
 const getrecentview = async (req, res) => {
-  const userId = req.params;
+  const userId = req.params.id;
   console.log(userId, "working fine or not");
 
   try {
     const getViewData = await recentlyViewedModel
-      .find({ userId: "6667ebf79c1327255bda1f95" })
+      .find({ userId: userId })
       .populate("userId")
       .populate("productIds");
     console.log(getViewData, "working fine or nor");
