@@ -4,32 +4,42 @@
 
 import mongoose from "mongoose"
 
-const services = new mongoose.Schema({
+const services = new mongoose.Schema(
+  {
+    bannerImage: [
+      {
+        type: String,
+        required: true,
+      },
+    ],
     servicesName: {
-        type: String
+      type: String,
     },
     servicesDetails: [
-        {
-            contentDetails: {
-                type: Array
-            },
-            servicesContentImages: {
-                type: Array
-            },
-        }],
-        serviceBackgroundImage:{
-            type:String
+      {
+        contentDetails: {
+          type: Array,
         },
+        servicesContentImages: {
+          type: Array,
+        },
+      },
+    ],
+    serviceBackgroundImage: {
+      type: String,
+    },
 
     isActive: {
-        type: Boolean,
-        default: true
+      type: Boolean,
+      default: true,
     },
     isDelete: {
-        type: Boolean,
-        default: false
+      type: Boolean,
+      default: false,
     },
-}, { timestamps: true })
+  },
+  { timestamps: true }
+);
 
 const servicesModel = mongoose.model("services", services)
 
