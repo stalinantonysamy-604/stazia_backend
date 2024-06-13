@@ -73,7 +73,7 @@ const storeRecentlyViewed = async (req, res) => {
 
     if (!recentlyViewedDoc) {
       // If no document exists, create a new one
-      recentlyViewedDoc = new recentlyViewedModel.create({
+      recentlyViewedDoc = new recentlyViewedModel({
         userId,
         productIds: [productId],
       });
