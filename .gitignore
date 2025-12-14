@@ -1,2 +1,6 @@
 node_modules
 # .env
+
+# Add files that contain secrets to prevent accidental commits
+.env
+/utilitis/configFile.js
